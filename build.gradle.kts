@@ -105,7 +105,11 @@ val bash: String by lazy {
     // Never plain "bash": on Windows that can be WSL's System32\bash.exe
     val fromPath = System.getenv("PATH").orEmpty().split(File.pathSeparatorChar)
         .map { File(it, "git.exe") }.firstOrNull { it.isFile }
-        ?.let { git -> listOf(File(git.parentFile.parentFile, "bin/bash.exe"), File(git.parentFile.parentFile, "usr/bin/bash.exe")) }
+        ?.let { git ->
+            // <git>/cmd/git.exe or <git>/mingw64/bin/git.exe: try both one and two levels up
+            listOfNotNull(git.parentFile?.parentFile, git.parentFile?.parentFile?.parentFile)
+                .flatMap { root -> listOf(File(root, "bin/bash.exe"), File(root, "usr/bin/bash.exe")) }
+        }
         .orEmpty()
     (fromPath + File("C:/Program Files/Git/bin/bash.exe")).firstOrNull { it.isFile }?.path
         ?: error("Git Bash not found: pass -PtorrentEngine.bash=<path to bash.exe>, or -PtorrentEngine.goAar=<prebuilt .aar>")
