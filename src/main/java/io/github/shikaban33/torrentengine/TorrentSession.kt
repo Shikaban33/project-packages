@@ -60,7 +60,7 @@ class Preload internal constructor(private val go: io.github.shikaban33.torrente
     val isDone: Boolean get() = runCatching { go.done() }.getOrDefault(false)
 
     fun cancel() {
-        runCatching { go.cancel() }
+        ignoreErrors { go.cancel() }
     }
 }
 
@@ -219,7 +219,7 @@ class TorrentSession internal constructor(
 
     /** Asks the trackers for peers again (e.g. when stuck with no peers). */
     fun reannounce() {
-        runCatching { torrent.reannounce() }
+        ignoreErrors { torrent.reannounce() }
     }
 
     /** The torrent's folder name in [TorrentEngineConfig.cacheDir] ("<infohash>.go"): keep it when pruning the cache. */
@@ -259,7 +259,7 @@ class TorrentSession internal constructor(
         synchronized(preloads) { preloads.toList() }.forEach { it.cancel() }
         preloads.clear()
         engine.sessionClosed(this)
-        runCatching { torrent.close(deleteData) }
+        ignoreErrors { torrent.close(deleteData) }
     }
 
     /** [close] keeping the data. */

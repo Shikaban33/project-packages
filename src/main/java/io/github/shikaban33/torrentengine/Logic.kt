@@ -158,3 +158,14 @@ internal fun readAheadForDuration(fileSize: Long, durationMs: Long, seconds: Int
     val bytesPerSecond = fileSize * 1000.0 / durationMs
     return (bytesPerSecond * seconds).toLong().coerceIn(min, maxOf(min, max))
 }
+
+// ── Errors ───────────────────────────────────────────────────────────────────
+
+/** Runs [block] and drops any exception: for close, cancel and cleanup calls whose failure changes nothing. */
+internal inline fun ignoreErrors(block: () -> Unit) {
+    try {
+        block()
+    } catch (_: Exception) {
+        // nothing to do: the thing is gone or going anyway
+    }
+}

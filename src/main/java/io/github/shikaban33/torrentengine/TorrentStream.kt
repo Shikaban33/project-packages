@@ -11,7 +11,8 @@ import java.io.InterruptedIOException
  * A seekable reader of one file of a torrent ([TorrentSession.openStream]).
  * Reads wait for the data to download; a read away from the last position is
  * a seek (the download moves there). Bytes are returned as soon as their
- * 16 KiB blocks arrive, before the whole piece is hash-checked.
+ * 16 KiB blocks arrive, before the whole piece is hash-checked, unless
+ * [TorrentEngineConfig.verifiedReads] is set (then only checked pieces).
  *
  * One read at a time: reads from several threads are serialized. [close] may
  * be called from any thread and ends a read that is waiting.
@@ -33,7 +34,7 @@ class TorrentStream internal constructor(
 
     /** How many bytes after the reading position are fetched ahead (the upper bound; it starts small after a seek). */
     fun setReadAhead(bytes: Long) {
-        if (bytes > 0) runCatching { reader.setReadahead(bytes) }
+        if (bytes > 0) ignoreErrors { reader.setReadahead(bytes) }
     }
 
     /**
@@ -130,7 +131,7 @@ class TorrentStream internal constructor(
     override fun close() {
         if (isClosed) return
         isClosed = true
-        runCatching { reader.close() }
+        ignoreErrors { reader.close() }
         onClose(this)
     }
 

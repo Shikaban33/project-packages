@@ -26,8 +26,10 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/anacrolix/dht/v2"
@@ -58,6 +60,11 @@ type Config struct {
 	MaxConnections int
 	// Upper bound of the read-ahead after the reading position, bytes.
 	ReadaheadBytes int64
+	// True: reads return only hash-checked data (whole verified pieces). False
+	// (the default): "responsive" reads return bytes as soon as their 16 KiB
+	// blocks arrive, before the piece's hash check: faster to start and after a
+	// seek, but a bad peer's data can reach the player (a glitch, not a crash).
+	VerifiedReads bool
 	// Log the library's debug output.
 	Debug bool
 }
@@ -86,6 +93,13 @@ type Client struct {
 	bind     string
 	problem  string
 	closed   bool
+	// Running .torrent downloads (OpenURL): cancelled when the gate closes or the bind addresses change
+	fetches map[uint64]context.CancelCauseFunc
+	fetchID uint64
+
+	// The last panic turned into an error ("" = none since the engine last started).
+	// Atomic, not under mu: set from any goroutine, also one that may hold mu.
+	lastPanic atomic.Pointer[string]
 
 	// Read from library callbacks, which may run under the library's lock: never take mu there.
 	byHash sync.Map // metainfo.Hash → *Torrent
@@ -93,7 +107,7 @@ type Client struct {
 
 // NewClient prepares the folders and, if the network is allowed, starts the engine.
 func NewClient(cfg *Config) (c *Client, err error) {
-	defer recoverTo(&err)
+	defer recoverTo(nil, &err)
 	if cfg == nil || cfg.DataDir == "" {
 		return nil, errors.New("torrentengine: DataDir is required")
 	}
@@ -105,7 +119,9 @@ func NewClient(cfg *Config) (c *Client, err error) {
 		torrents: map[metainfo.Hash]*Torrent{},
 		netOK:    cfg.NetworkAllowed,
 		bind:     cfg.BindAddresses,
+		fetches:  map[uint64]context.CancelCauseFunc{},
 	}
+	c.store.c = c
 	if c.cfg.MaxConnections <= 0 {
 		c.cfg.MaxConnections = 50
 	}
@@ -130,18 +146,38 @@ func NewClient(cfg *Config) (c *Client, err error) {
 // (opened torrents stay, and wait). A change of bindAddresses rebuilds the
 // sockets on the new addresses before anything is sent.
 func (c *Client) SetNetwork(allowed bool, bindAddresses string) {
-	defer recoverTo(nil)
+	defer recoverTo(c, nil)
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.closed || (allowed == c.netOK && bindAddresses == c.bind && (c.cl != nil) == allowed) {
 		return
 	}
+	// A running .torrent download must not outlive the gate, nor stay on the old addresses
+	if !allowed {
+		c.cancelFetchesLocked(errNetworkNotAllowed)
+	} else if bindAddresses != c.bind {
+		c.cancelFetchesLocked(errNetworkChanged)
+	}
 	c.netOK, c.bind = allowed, bindAddresses
 	c.restartLocked()
 }
 
+var (
+	errNetworkNotAllowed = errors.New("torrentengine: the network is not allowed")
+	errNetworkChanged    = errors.New("torrentengine: the network changed during the download")
+	errClientClosed      = errors.New("torrentengine: client closed")
+)
+
+func (c *Client) cancelFetchesLocked(cause error) {
+	for id, cancel := range c.fetches {
+		cancel(cause)
+		delete(c.fetches, id)
+	}
+}
+
 // NetworkAllowed reports the gate's state.
 func (c *Client) NetworkAllowed() bool {
+	defer recoverTo(c, nil)
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return c.netOK
@@ -149,21 +185,31 @@ func (c *Client) NetworkAllowed() bool {
 
 // Running reports whether sockets exist (the gate is open and the engine started).
 func (c *Client) Running() bool {
+	defer recoverTo(c, nil)
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return c.cl != nil
 }
 
-// Problem is why the engine isn't running although the network is allowed ("" when fine).
-func (c *Client) Problem() string {
+// Problem is why the engine isn't running although the network is allowed,
+// or else the last internal error (a recovered panic) since the engine last
+// started; "" when fine.
+func (c *Client) Problem() (p string) {
+	defer recoverTo(c, nil)
 	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.problem
+	p = c.problem
+	c.mu.Unlock()
+	if p == "" {
+		if s := c.lastPanic.Load(); s != nil {
+			p = *s
+		}
+	}
+	return p
 }
 
 // SetUploadLimit sets the upload limit in KB/s (0 = none).
 func (c *Client) SetUploadLimit(kbps int) {
-	defer recoverTo(nil)
+	defer recoverTo(c, nil)
 	c.applyUploadLimit(kbps)
 }
 
@@ -180,7 +226,7 @@ func (c *Client) applyUploadLimit(kbps int) {
 
 // SaveState stores the DHT routing table, so the next start doesn't begin from the bootstrap hosts.
 func (c *Client) SaveState() {
-	defer recoverTo(nil)
+	defer recoverTo(c, nil)
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.saveDhtLocked()
@@ -188,13 +234,14 @@ func (c *Client) SaveState() {
 
 // Close stops everything. Data and metadata stay on disk.
 func (c *Client) Close() {
-	defer recoverTo(nil)
+	defer recoverTo(c, nil)
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.closed {
 		return
 	}
 	c.closed = true
+	c.cancelFetchesLocked(errClientClosed)
 	c.stopLocked()
 	for _, t := range c.torrents {
 		t.markClosed()
@@ -206,7 +253,7 @@ func (c *Client) Close() {
 // the network. Give a magnet link, or the bytes of a .torrent file, or both.
 // trackers: extra announce URLs, one per line.
 func (c *Client) Open(magnet string, torrentBytes []byte, trackers string) (t *Torrent, err error) {
-	defer recoverTo(&err)
+	defer recoverTo(c, &err)
 	src, err := parseSource(magnet, torrentBytes, splitTrackers(trackers))
 	if err != nil {
 		return nil, err
@@ -214,7 +261,7 @@ func (c *Client) Open(magnet string, torrentBytes []byte, trackers string) (t *T
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.closed {
-		return nil, errors.New("torrentengine: client closed")
+		return nil, errClientClosed
 	}
 	if old := c.torrents[src.hash]; old != nil {
 		old.mergeTrackers(src.trackers)
@@ -260,6 +307,7 @@ func (c *Client) dhtPath() string {
 func (c *Client) restartLocked() {
 	c.stopLocked()
 	c.problem = ""
+	c.lastPanic.Store(nil)
 	if !c.netOK || c.closed {
 		return
 	}
@@ -332,6 +380,8 @@ func (c *Client) newLibClient() (*torrent.Client, error) {
 	}
 	cfg.Slogger = slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level}))
 	cfg.Callbacks.CompletedHandshake = func(_ *torrent.PeerConn, ih torrent.InfoHash) {
+		// Runs on a library goroutine: a panic here would end the process
+		defer recoverTo(c, nil)
 		if t, ok := c.byHash.Load(ih); ok {
 			t.(*Torrent).markPeer()
 		}
@@ -344,7 +394,8 @@ func (c *Client) newLibClient() (*torrent.Client, error) {
 		}
 		cfg.DisableIPv4 = v4 == ""
 		cfg.DisableIPv6 = v6 == ""
-		cfg.ListenHost = func(network string) string {
+		cfg.ListenHost = func(network string) (host string) {
+			defer recoverTo(c, nil)
 			if strings.HasSuffix(network, "6") {
 				return v6
 			}
@@ -353,7 +404,7 @@ func (c *Client) newLibClient() (*torrent.Client, error) {
 		// Outgoing TCP: the library's own dialer can't be given a local
 		// address, so it is replaced below by bound ones
 		cfg.DialForPeerConns = false
-		b := binder{v4: v4, v6: v6}
+		b := binder{v4: v4, v6: v6, c: c}
 		cfg.TrackerDialContext = b.dialContext
 		cfg.HTTPDialContext = b.dialContext
 		cfg.TrackerListenPacket = b.listenPacket
@@ -361,8 +412,8 @@ func (c *Client) newLibClient() (*torrent.Client, error) {
 
 	saved := loadDhtNodes(c.dhtPath())
 	cfg.DhtStartingNodes = func(network string) dht.StartingNodesGetter {
-		return func() ([]dht.Addr, error) {
-			var out []dht.Addr
+		return func() (out []dht.Addr, err error) {
+			defer recoverTo(c, &err)
 			for _, a := range saved {
 				if (a.IP.To4() != nil) == !strings.HasSuffix(network, "6") {
 					out = append(out, dht.NewAddr(a))
@@ -382,7 +433,7 @@ func (c *Client) newLibClient() (*torrent.Client, error) {
 		return nil, err
 	}
 	if bound {
-		b := binder{v4: v4, v6: v6}
+		b := binder{v4: v4, v6: v6, c: c}
 		// uTP dials from the bound UDP sockets the client listens on
 		for _, l := range cl.Listeners() {
 			if d, ok := l.(torrent.Dialer); ok && strings.HasPrefix(l.Addr().Network(), "udp") {
@@ -416,8 +467,12 @@ func loadDhtNodes(path string) []*net.UDPAddr {
 	return out
 }
 
-// binder makes sockets bound to the VPN's addresses.
-type binder struct{ v4, v6 string }
+// binder makes sockets bound to the VPN's addresses. Its functions run on
+// library goroutines, so they recover from panics (c: where to report them).
+type binder struct {
+	v4, v6 string
+	c      *Client
+}
 
 func (b binder) peerDialer(host string) *net.Dialer {
 	return &net.Dialer{
@@ -428,7 +483,8 @@ func (b binder) peerDialer(host string) *net.Dialer {
 }
 
 // dialContext dials TCP from a bound address: IPv4 first, then IPv6.
-func (b binder) dialContext(ctx context.Context, network, addr string) (net.Conn, error) {
+func (b binder) dialContext(ctx context.Context, network, addr string) (conn net.Conn, err error) {
+	defer recoverTo(b.c, &err)
 	if !strings.HasPrefix(network, "tcp") {
 		return nil, fmt.Errorf("torrentengine: unbound %s dial refused", network)
 	}
@@ -455,7 +511,8 @@ func (b binder) dialContext(ctx context.Context, network, addr string) (net.Conn
 }
 
 // listenPacket opens the UDP socket of the UDP trackers on a bound address.
-func (b binder) listenPacket(network, _ string) (net.PacketConn, error) {
+func (b binder) listenPacket(network, _ string) (pc net.PacketConn, err error) {
+	defer recoverTo(b.c, &err)
 	host, family := b.v4, "udp4"
 	if network == "udp6" || host == "" {
 		host, family = b.v6, "udp6"
@@ -545,15 +602,26 @@ func saveInfo(path string, infoBytes []byte, trackers []string) {
 	_ = os.Rename(tmp, path)
 }
 
-// recoverTo turns a panic in an exported call into an error (or drops it), so
-// a bug in a call from Kotlin can't end the app's process. A panic in one of
-// the library's own goroutines still can.
-func recoverTo(err *error) {
-	if r := recover(); r != nil {
-		slog.Error("torrentengine: panic", "panic", r)
-		if err != nil {
-			*err = fmt.Errorf("torrentengine: panic: %v", r)
-		}
+// recoverTo turns a panic into an error (or drops it) and reports it through
+// c.Problem (c may be nil). Every exported call, every goroutine of ours and
+// every function of ours the library calls (callbacks, dialers, storage)
+// defers it, so a bug there can't end the app's process. Use it only as
+// "defer recoverTo(...)": recover works only in a deferred call. A panic in
+// one of the library's own goroutines, outside our functions, still ends the
+// process (README, "Safety").
+func recoverTo(c *Client, err *error) {
+	r := recover()
+	if r == nil {
+		return
+	}
+	slog.Error("torrentengine: panic", "panic", r, "stack", string(debug.Stack()))
+	e := fmt.Errorf("torrentengine: internal error (panic): %v", r)
+	if err != nil {
+		*err = e
+	}
+	if c != nil {
+		msg := e.Error()
+		c.lastPanic.Store(&msg)
 	}
 }
 

@@ -182,7 +182,7 @@ func (t *Torrent) detach() {
 
 // watch waits for the metadata of one library torrent, then saves it and re-applies background preloads.
 func (t *Torrent) watch(tt *torrent.Torrent, gen int) {
-	defer recoverTo(nil)
+	defer recoverTo(t.c, nil)
 	select {
 	case <-tt.GotInfo():
 	case <-tt.Closed():
@@ -242,26 +242,31 @@ func (t *Torrent) current() (tt *torrent.Torrent, gen int, changed <-chan struct
 // ── Exported: identity and files ─────────────────────────────────────────────
 
 // InfoHash is the v1 info hash, lowercase hex.
-func (t *Torrent) InfoHash() string { return hex.EncodeToString(t.src.hash[:]) }
+func (t *Torrent) InfoHash() (h string) {
+	defer recoverTo(t.c, nil)
+	return hex.EncodeToString(t.src.hash[:])
+}
 
 // CacheEntry is the torrent's top-level name in Config.DataDir.
 func (t *Torrent) CacheEntry() string { return entryName(t.InfoHash()) }
 
 func (t *Torrent) HasMetadata() bool {
+	defer recoverTo(t.c, nil)
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	return t.info != nil
 }
 
 // WaitMetadata waits up to timeoutMs for the metadata; true if known.
-func (t *Torrent) WaitMetadata(timeoutMs int64) bool {
+func (t *Torrent) WaitMetadata(timeoutMs int64) (known bool) {
+	defer recoverTo(t.c, nil)
 	deadline := time.After(time.Duration(timeoutMs) * time.Millisecond)
 	for {
 		t.mu.Lock()
-		known, closed, ch := t.info != nil, t.closed, t.changed
+		k, closed, ch := t.info != nil, t.closed, t.changed
 		t.mu.Unlock()
-		if known || closed {
-			return known
+		if k || closed {
+			return k
 		}
 		select {
 		case <-ch:
@@ -272,7 +277,8 @@ func (t *Torrent) WaitMetadata(timeoutMs int64) bool {
 }
 
 // Name is the torrent's name ("" if unknown).
-func (t *Torrent) Name() string {
+func (t *Torrent) Name() (name string) {
+	defer recoverTo(t.c, nil)
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	if t.info != nil {
@@ -282,13 +288,15 @@ func (t *Torrent) Name() string {
 }
 
 func (t *Torrent) NumFiles() int {
+	defer recoverTo(t.c, nil)
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	return len(t.files)
 }
 
 // FilePath is the file's path inside the torrent, "/" separated, starting with the torrent's name.
-func (t *Torrent) FilePath(index int) string {
+func (t *Torrent) FilePath(index int) (path string) {
+	defer recoverTo(t.c, nil)
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	if index < 0 || index >= len(t.files) {
@@ -297,7 +305,8 @@ func (t *Torrent) FilePath(index int) string {
 	return t.files[index].path
 }
 
-func (t *Torrent) FileSize(index int) int64 {
+func (t *Torrent) FileSize(index int) (size int64) {
+	defer recoverTo(t.c, nil)
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	if index < 0 || index >= len(t.files) {
@@ -308,7 +317,7 @@ func (t *Torrent) FileSize(index int) int64 {
 
 // FileBytesCompleted is how much of the file is downloaded and verified.
 func (t *Torrent) FileBytesCompleted(index int) (n int64) {
-	defer recoverTo(nil)
+	defer recoverTo(t.c, nil)
 	tt, _, _, _ := t.current()
 	if tt == nil {
 		return 0
@@ -321,7 +330,8 @@ func (t *Torrent) FileBytesCompleted(index int) (n int64) {
 }
 
 // PieceLength is the piece size in bytes (0 before metadata).
-func (t *Torrent) PieceLength() int64 {
+func (t *Torrent) PieceLength() (n int64) {
+	defer recoverTo(t.c, nil)
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	if t.info == nil {
@@ -372,7 +382,7 @@ type Stats struct {
 
 func (t *Torrent) Stats() (s *Stats) {
 	s = &Stats{}
-	defer recoverTo(nil)
+	defer recoverTo(t.c, nil)
 	s.MetadataMs, s.FirstPeerMs, s.FirstDataMs = t.metaMs.Load(), t.peerMs.Load(), t.dataMs.Load()
 	t.mu.Lock()
 	cur := t.cur
@@ -417,7 +427,7 @@ func (t *Torrent) Stats() (s *Stats) {
 
 // Reannounce asks the trackers for peers again (stall recovery).
 func (t *Torrent) Reannounce() {
-	defer recoverTo(nil)
+	defer recoverTo(t.c, nil)
 	if tt, _, _, _ := t.current(); tt != nil {
 		tt.Reannounce()
 	}
@@ -426,7 +436,7 @@ func (t *Torrent) Reannounce() {
 // Close releases one Open. When the last one is released the torrent leaves
 // the engine; deleteData also removes its pieces (the saved metadata stays).
 func (t *Torrent) Close(deleteData bool) {
-	defer recoverTo(nil)
+	defer recoverTo(t.c, nil)
 	c := t.c
 	c.mu.Lock()
 	t.mu.Lock()
@@ -457,6 +467,7 @@ func (t *Torrent) Close(deleteData bool) {
 	}
 	if deleteData {
 		go func() {
+			defer recoverTo(c, nil)
 			// The library closes the storage on its own time
 			for i := 0; i < 20; i++ {
 				if c.store.remove(t.src.hash) == nil {
@@ -471,9 +482,10 @@ func (t *Torrent) Close(deleteData bool) {
 // ── Exported: reader ─────────────────────────────────────────────────────────
 
 // Reader reads one file at any position. A read at another position than the
-// last one is a seek: the library moves its priorities there. Reads are
-// "responsive": bytes are returned as soon as their 16 KiB blocks arrive,
-// before the piece is complete and hash-checked.
+// last one is a seek: the library moves its priorities there. By default reads
+// are "responsive": bytes are returned as soon as their 16 KiB blocks arrive,
+// before the piece is complete and hash-checked. With Config.VerifiedReads
+// only hash-checked pieces are returned.
 type Reader struct {
 	t      *Torrent
 	index  int
@@ -492,7 +504,7 @@ type Reader struct {
 
 // NewReader opens a reader on a file. It fetches nothing until the first read.
 func (t *Torrent) NewReader(fileIndex int) (r *Reader, err error) {
-	defer recoverTo(&err)
+	defer recoverTo(t.c, &err)
 	f, err := t.fileFor(fileIndex)
 	if err != nil {
 		return nil, err
@@ -504,20 +516,24 @@ func (t *Torrent) NewReader(fileIndex int) (r *Reader, err error) {
 
 // SetReadahead sets how many bytes after the reading position are fetched ahead (the upper bound).
 func (r *Reader) SetReadahead(bytes int64) {
+	defer recoverTo(r.t.c, nil)
 	if bytes > 0 {
 		r.maxRA.Store(bytes)
 	}
 }
 
 // Size is the file's length.
-func (r *Reader) Size() int64 { return r.file.length }
+func (r *Reader) Size() (n int64) {
+	defer recoverTo(r.t.c, nil)
+	return r.file.length
+}
 
 // ReadAt reads up to max bytes at pos into buf, waiting up to timeoutMs for
 // them. Returns the count; 0 when nothing arrived in time (or a newer read
 // took over, or the network gate is closed): call again; -1 at the end of the
 // file. An error means the reader or torrent is closed.
 func (r *Reader) ReadAt(pos int64, buf []byte, max int, timeoutMs int) (n int, err error) {
-	defer recoverTo(&err)
+	defer recoverTo(r.t.c, &err)
 	if r.closed.Load() {
 		return 0, errClosed
 	}
@@ -569,8 +585,12 @@ func (r *Reader) ReadAt(pos int64, buf []byte, max int, timeoutMs int) (n int, e
 			return 0, errors.New("torrentengine: file list changed")
 		}
 		lr := files[r.index].NewReader()
-		lr.SetResponsive()
-		lr.SetReadaheadFunc(func(rc torrent.ReadaheadContext) int64 {
+		if !r.t.c.cfg.VerifiedReads {
+			lr.SetResponsive()
+		}
+		lr.SetReadaheadFunc(func(rc torrent.ReadaheadContext) (ra int64) {
+			// Called by the library under its lock: never panic out of here
+			defer recoverTo(r.t.c, nil)
 			return growingReadahead(rc.ContiguousReadStartPos, rc.CurrentPos, r.maxRA.Load())
 		})
 		r.r, r.rgen, r.pos = lr, gen, 0
@@ -609,7 +629,7 @@ func (r *Reader) ReadAt(pos int64, buf []byte, max int, timeoutMs int) (n int, e
 
 // Close stops the reader; its priorities are dropped.
 func (r *Reader) Close() {
-	defer recoverTo(nil)
+	defer recoverTo(r.t.c, nil)
 	if r.closed.Swap(true) {
 		return
 	}
@@ -648,7 +668,7 @@ type Preload struct {
 // background=true: fetched at a lower priority than anything a reader wants,
 // for the next episode.
 func (t *Torrent) Preload(fileIndex int, headBytes, tailBytes, resumeAt, resumeBytes int64, background bool) (p *Preload, err error) {
-	defer recoverTo(&err)
+	defer recoverTo(t.c, &err)
 	f, err := t.fileFor(fileIndex)
 	if err != nil {
 		return nil, err
@@ -677,7 +697,7 @@ func (t *Torrent) Preload(fileIndex int, headBytes, tailBytes, resumeAt, resumeB
 // run reads one range through a library reader and throws the bytes away: the
 // data ends up in the cache, at the same priority a player would give it.
 func (p *Preload) run(ctx context.Context, i int) {
-	defer recoverTo(nil)
+	defer recoverTo(p.t.c, nil)
 	rng := p.ranges[i]
 	buf := make([]byte, 64<<10)
 	for ctx.Err() == nil && p.progress[i].Load() < rng.Length {
@@ -697,7 +717,10 @@ func (p *Preload) run(ctx context.Context, i int) {
 			return
 		}
 		r := files[p.index].NewReader()
-		r.SetResponsive()
+		// Same rule as the player's reads, so HeadBytes counts only what a reader could return
+		if !p.t.c.cfg.VerifiedReads {
+			r.SetResponsive()
+		}
 		r.SetReadahead(rng.Length)
 		r.SetContext(ctx)
 		done := p.progress[i].Load()
@@ -730,7 +753,7 @@ func (p *Preload) run(ctx context.Context, i int) {
 // applyPriorities marks a background preload's pieces as wanted at normal
 // priority: below everything a reader asks for.
 func (p *Preload) applyPriorities(tt *torrent.Torrent) {
-	defer recoverTo(nil)
+	defer recoverTo(p.t.c, nil)
 	if p.cancelled.Load() {
 		return
 	}
@@ -754,6 +777,7 @@ func (p *Preload) eachPiece(tt *torrent.Torrent, f func(torrent.Piece)) {
 
 // TotalBytes is what the preload set out to fetch.
 func (p *Preload) TotalBytes() (n int64) {
+	defer recoverTo(p.t.c, nil)
 	for _, r := range p.ranges {
 		n += r.Length
 	}
@@ -762,7 +786,7 @@ func (p *Preload) TotalBytes() (n int64) {
 
 // DoneBytes is how much of it is here.
 func (p *Preload) DoneBytes() (n int64) {
-	defer recoverTo(nil)
+	defer recoverTo(p.t.c, nil)
 	if !p.background {
 		for i := range p.progress {
 			n += p.progress[i].Load()
@@ -791,7 +815,8 @@ func (p *Preload) DoneBytes() (n int64) {
 }
 
 // HeadBytes is how many bytes are readable from the file's start (urgent preloads; 0 for background ones).
-func (p *Preload) HeadBytes() int64 {
+func (p *Preload) HeadBytes() (n int64) {
+	defer recoverTo(p.t.c, nil)
 	if p.background || len(p.ranges) == 0 || p.ranges[0].Start != 0 {
 		return 0
 	}
@@ -799,11 +824,14 @@ func (p *Preload) HeadBytes() int64 {
 }
 
 // Done reports whether everything asked for is here.
-func (p *Preload) Done() bool { return p.DoneBytes() >= p.TotalBytes() }
+func (p *Preload) Done() (done bool) {
+	defer recoverTo(p.t.c, nil)
+	return p.DoneBytes() >= p.TotalBytes()
+}
 
 // Cancel stops the preload. What it fetched stays in the cache.
 func (p *Preload) Cancel() {
-	defer recoverTo(nil)
+	defer recoverTo(p.t.c, nil)
 	if p.cancelled.Swap(true) {
 		return
 	}

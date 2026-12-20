@@ -93,6 +93,11 @@ class FileFilter private constructor(
  *   fetches after its reading position (it starts small after a seek and grows).
  * @property extraTrackers announce URLs (udp, http, https) added to every torrent.
  * @property debugLogging the Go library's debug output (to stderr / logcat).
+ * @property verifiedReads true: streams return only hash-checked data (whole
+ *   verified pieces), so a bad peer's bytes never reach the player, at the
+ *   cost of waiting for a whole piece at the start and after every seek.
+ *   false (default): bytes are returned as soon as their 16 KiB blocks
+ *   arrive, before the hash check; a bad peer can cause a playback glitch.
  */
 data class TorrentEngineConfig(
     val cacheDir: File,
@@ -105,4 +110,5 @@ data class TorrentEngineConfig(
     val readAheadBytes: Long = 32L shl 20,
     val extraTrackers: List<String> = emptyList(),
     val debugLogging: Boolean = false,
+    val verifiedReads: Boolean = false,
 )

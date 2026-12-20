@@ -1,5 +1,6 @@
 package io.github.shikaban33.torrentengine
 
+import android.util.Log
 import io.github.shikaban33.torrentengine.gobind.torrentengine.Client
 import io.github.shikaban33.torrentengine.gobind.torrentengine.Torrent
 import io.github.shikaban33.torrentengine.gobind.torrentengine.Torrentengine
@@ -50,7 +51,16 @@ class TorrentEngine private constructor(val config: TorrentEngineConfig) : Close
 
     init {
         config.networkUpdates?.let { updates ->
-            scope.launch { updates.collect { runCatching { setNetwork(it) } } }
+            scope.launch {
+                updates.collect {
+                    try {
+                        setNetwork(it)
+                    } catch (e: Exception) {
+                        // Keep following the updates; the next one may work
+                        Log.w(LOG_TAG, "network policy not applied", e)
+                    }
+                }
+            }
         }
     }
 
@@ -77,7 +87,11 @@ class TorrentEngine private constructor(val config: TorrentEngineConfig) : Close
     /** Whether the Go core has sockets now (started, and the network is allowed). */
     val isRunning: Boolean get() = synchronized(lock) { client }?.running() ?: false
 
-    /** Why the core isn't running although the network is allowed (e.g. the bind address is gone); null when fine. */
+    /**
+     * Why the core isn't running although the network is allowed (e.g. the bind
+     * address is gone), or else the last internal error (a Go panic the core
+     * recovered from) since it last started; null when fine.
+     */
     val problem: String? get() = synchronized(lock) { client }?.problem()?.ifEmpty { null }
 
     /** Opens [source] (or joins the session already open on that torrent). Never waits for peers. */
@@ -125,7 +139,7 @@ class TorrentEngine private constructor(val config: TorrentEngineConfig) : Close
         val session = TorrentSession(this, torrent, torrent.infoHash())
         synchronized(lock) {
             if (closed) {
-                runCatching { torrent.close(false) }
+                ignoreErrors { torrent.close(false) }
                 throw TorrentClosedException("engine closed")
             }
             sessions.getOrPut(session.infoHash) { ArrayList() } += session
@@ -135,7 +149,7 @@ class TorrentEngine private constructor(val config: TorrentEngineConfig) : Close
 
     /** Saves what makes the next start fast (the DHT routing table). Never throws. */
     fun saveState() {
-        runCatching { synchronized(lock) { client }?.saveState() }
+        ignoreErrors { synchronized(lock) { client }?.saveState() }
     }
 
     /** Saves state and stops everything: sessions, streams, the HTTP server. Data stays on disk. */
@@ -148,11 +162,11 @@ class TorrentEngine private constructor(val config: TorrentEngineConfig) : Close
             Triple(client.also { client = null }, all, server.also { server = null })
         }
         scope.cancel()
-        runCatching { srv?.close() }
-        all.forEach { runCatching { it.close() } }
+        ignoreErrors { srv?.close() }
+        all.forEach { ignoreErrors { it.close() } }
         c?.let {
-            runCatching { it.saveState() }
-            runCatching { it.close() }
+            ignoreErrors { it.saveState() }
+            ignoreErrors { it.close() }
         }
     }
 
@@ -172,6 +186,7 @@ class TorrentEngine private constructor(val config: TorrentEngineConfig) : Close
                 allowedExtensions = extensionList(config.fileFilter)
                 maxConnections = config.maxConnectionsPerTorrent.coerceAtLeast(1).toLong()
                 readaheadBytes = config.readAheadBytes.coerceAtLeast(1L shl 20)
+                verifiedReads = config.verifiedReads
                 debug = config.debugLogging
             }
             val c = try {
@@ -207,6 +222,7 @@ class TorrentEngine private constructor(val config: TorrentEngineConfig) : Close
 
     companion object {
         private const val MAX_TORRENT_FILE_BYTES = 16L shl 20
+        private const val LOG_TAG = "TorrentEngine"
 
         /** Makes an engine. Cheap: nothing starts until the first [open]. */
         @JvmStatic

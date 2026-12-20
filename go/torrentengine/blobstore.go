@@ -24,8 +24,12 @@ import (
 // video would land on disk whole. With a blob no file of the torrent ever
 // exists on disk under its own name, so there is nothing to export, rename or
 // open, and no ".parts" file.
+//
+// The library calls these functions on its own goroutines, so each one
+// recovers from panics (reported through c.Problem; c may be nil in tests).
 type blobStore struct {
 	dir string
+	c   *Client
 
 	// A torrent reopened while the library is still closing its previous
 	// handle shares that handle's state, so no verified piece is forgotten.
@@ -54,7 +58,8 @@ func (s *blobStore) entryDir(ih metainfo.Hash) string {
 }
 
 // remove deletes a torrent's data; an error while the library still has it open.
-func (s *blobStore) remove(ih metainfo.Hash) error {
+func (s *blobStore) remove(ih metainfo.Hash) (err error) {
+	defer recoverTo(s.c, &err)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.open[ih] != nil {
@@ -63,7 +68,8 @@ func (s *blobStore) remove(ih metainfo.Hash) error {
 	return os.RemoveAll(s.entryDir(ih))
 }
 
-func (s *blobStore) OpenTorrent(_ context.Context, info *metainfo.Info, ih metainfo.Hash) (storage.TorrentImpl, error) {
+func (s *blobStore) OpenTorrent(_ context.Context, info *metainfo.Info, ih metainfo.Hash) (_ storage.TorrentImpl, err error) {
+	defer recoverTo(s.c, &err)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	impl := func(t *blobTorrent) storage.TorrentImpl {
@@ -72,7 +78,8 @@ func (s *blobStore) OpenTorrent(_ context.Context, info *metainfo.Info, ih metai
 			Piece: func(p metainfo.Piece) storage.PieceImpl {
 				return blobPiece{t: t, index: p.Index(), off: p.Offset(), length: p.Length()}
 			},
-			Close: func() error {
+			Close: func() (err error) {
+				defer recoverTo(s.c, &err)
 				once.Do(func() { s.release(ih, t) })
 				return nil
 			},
@@ -110,7 +117,7 @@ func (s *blobStore) OpenTorrent(_ context.Context, info *metainfo.Info, ih metai
 			return storage.TorrentImpl{}, err
 		}
 	}
-	t := &blobTorrent{f: f, donePath: donePath, done: done, pieceLen: info.PieceLength, total: total, refs: 1}
+	t := &blobTorrent{c: s.c, f: f, donePath: donePath, done: done, pieceLen: info.PieceLength, total: total, refs: 1}
 	s.open[ih] = t
 	return impl(t), nil
 }
@@ -129,6 +136,7 @@ func (s *blobStore) release(ih metainfo.Hash, t *blobTorrent) {
 }
 
 type blobTorrent struct {
+	c        *Client // for panic reports; may be nil
 	f        *os.File
 	donePath string
 	pieceLen int64
@@ -163,6 +171,8 @@ func (t *blobTorrent) setDone(i int, v bool) {
 
 // flush records the verified pieces: data to disk first, then the bitmap.
 func (t *blobTorrent) flush() {
+	// Runs on a timer goroutine of its own
+	defer recoverTo(t.c, nil)
 	t.mu.Lock()
 	t.timer = nil
 	if !t.dirty || t.closed {
@@ -215,7 +225,8 @@ type blobPiece struct {
 
 var errOutsidePiece = errors.New("torrentengine: access outside the piece")
 
-func (p blobPiece) ReadAt(b []byte, off int64) (int, error) {
+func (p blobPiece) ReadAt(b []byte, off int64) (n int, err error) {
+	defer recoverTo(p.t.c, &err)
 	if off < 0 || off > p.length {
 		return 0, errOutsidePiece
 	}
@@ -225,19 +236,31 @@ func (p blobPiece) ReadAt(b []byte, off int64) (int, error) {
 	return p.t.f.ReadAt(b, p.off+off)
 }
 
-func (p blobPiece) WriteAt(b []byte, off int64) (int, error) {
+func (p blobPiece) WriteAt(b []byte, off int64) (n int, err error) {
+	defer recoverTo(p.t.c, &err)
 	if off < 0 || off+int64(len(b)) > p.length {
 		return 0, errOutsidePiece
 	}
 	return p.t.f.WriteAt(b, p.off+off)
 }
 
-func (p blobPiece) MarkComplete() error    { p.t.setDone(p.index, true); return nil }
-func (p blobPiece) MarkNotComplete() error { p.t.setDone(p.index, false); return nil }
+func (p blobPiece) MarkComplete() (err error) {
+	defer recoverTo(p.t.c, &err)
+	p.t.setDone(p.index, true)
+	return nil
+}
+
+func (p blobPiece) MarkNotComplete() (err error) {
+	defer recoverTo(p.t.c, &err)
+	p.t.setDone(p.index, false)
+	return nil
+}
 
 // Always "known": a piece that isn't recorded is simply not there, so an
 // opened torrent is never re-hashed from start to end.
-func (p blobPiece) Completion() storage.Completion {
+// After a panic: "unknown", so the library doesn't trust the piece.
+func (p blobPiece) Completion() (c storage.Completion) {
+	defer recoverTo(p.t.c, nil)
 	return storage.Completion{Ok: true, Complete: p.t.isDone(p.index)}
 }
 

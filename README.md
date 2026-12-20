@@ -96,8 +96,8 @@ non-ASCII names), so pass it as it is.
 
 | Type | What |
 |---|---|
-| `TorrentEngine.create(config)` | The engine. `open(source, trackers)` (suspend) / `openBlocking`, `setNetwork(NetworkPolicy)`, `setUploadLimit(kbps)`, `isRunning`, `problem`, `saveState()`, `close()`. |
-| `TorrentEngineConfig` | `cacheDir`, `stateDir`, `fileFilter`, `network`, `networkUpdates: Flow<NetworkPolicy>?`, `uploadLimitKbps`, `maxConnectionsPerTorrent`, `readAheadBytes`, `extraTrackers`, `debugLogging`. |
+| `TorrentEngine.create(config)` | The engine. `open(source, trackers)` (suspend) / `openBlocking`, `setNetwork(NetworkPolicy)`, `setUploadLimit(kbps)`, `isRunning`, `problem` (why the core isn't running, or the last internal error it recovered from), `saveState()`, `close()`. |
+| `TorrentEngineConfig` | `cacheDir`, `stateDir`, `fileFilter`, `network`, `networkUpdates: Flow<NetworkPolicy>?`, `uploadLimitKbps`, `maxConnectionsPerTorrent`, `readAheadBytes`, `extraTrackers`, `debugLogging`, `verifiedReads`. |
 | `TorrentSource` | `Magnet(uri, metadata?)`, `TorrentBytes(bytes)`, `TorrentFile(file)`, `TorrentUrl(url, timeoutMs)`, `InfoHash(hash)`; `TorrentSource.parse(text)` guesses. |
 | `TorrentSession` | `infoHash`, `name`, `hasMetadata`, `awaitMetadata()`, `files()`, `streamableFiles()`, `largestStreamableFile()`, `openStream(index)`, `preload(index, head, tail, resumeAt, resumeBytes, background)`, `stats()`, `statsFlow()`, `fileBytesCompleted(index)`, `reannounce()`, `cacheEntry`, `streamUrl(index)`, `close(deleteData)`. |
 | `TorrentStream` | Seekable blocking reader: `read(position, buffer, offset, length)` (−1 at the end; interrupt → `InterruptedIOException`), `readSuspending(...)`, `inputStream(start)`, `setReadAhead(bytes)`, `setReadAheadSeconds(s, durationMs)`, `close()`. For a Media3 `DataSource` of your own, read from it directly. |
@@ -118,7 +118,8 @@ sessions when you delete old ones.
 - **Network gate and VPN binding.** `NetworkPolicy(allowed = false)` closes the Go client itself: no socket exists,
   so nothing can be sent (sessions stay open and reads wait). With `bindAddresses` (e.g. the VPN interface's
   addresses), every socket is bound to them: listening TCP/uTP, outgoing TCP peers, DHT, UDP and HTTP trackers,
-  web seeds, and `TorrentSource.TorrentUrl` downloads. A family (IPv4/IPv6) with no address is switched off; an
+  web seeds, and `TorrentSource.TorrentUrl` downloads (a download still running when the gate closes, or when
+  the bind addresses change, is cut off and fails). A family (IPv4/IPv6) with no address is switched off; an
   address the device doesn't have keeps the engine stopped (`problem` says why) rather than falling back to "any".
   Feed `networkUpdates` from your VPN monitor. DNS lookups still use the system resolver.
 - **No LAN discovery, no UPnP/NAT-PMP, no WebRTC/WebTorrent** (compiled out with the `nowebtorrent` tag).
@@ -131,10 +132,18 @@ sessions when you delete old ones.
   their own name, so a small `.exe` next to the video is never a file you could open.
 - **No seeding.** Uploads happen only while downloading, under `uploadLimitKbps`; a complete torrent stops uploading.
 - **The HTTP server** listens on 127.0.0.1 only, and every URL carries a random token.
-- **Unverified reads.** Bytes are returned as their 16 KiB blocks arrive, before the piece's hash check: a bad
-  peer can cause a glitch in playback (not a crash).
-- **Crashes.** Exported Go calls recover from panics; a panic inside one of the library's own goroutines still ends
-  the process.
+- **Unverified reads by default.** Bytes are returned as their 16 KiB blocks arrive, before the piece's hash
+  check: a bad peer can cause a glitch in playback (not a crash). `verifiedReads = true` returns only hash-checked
+  pieces instead. It is off by default because a stream then waits for a whole piece (up to 16 MB on big
+  torrents) before its first byte and after every seek, and the risk it removes is a glitch, not a safety issue:
+  the bytes only go to the player. A piece that fails its check is fetched again either way.
+- **Crashes.** A Go panic is turned into an error (or a dropped call) and reported through `problem`, instead of
+  ending the app, wherever the code is ours: every exported call, our own goroutines (metadata watch, preloads,
+  delayed data delete, the piece-bitmap flush timer), and every function of ours the library calls (the blob
+  storage, dialers and UDP sockets for bound addresses, DHT bootstrap nodes, the handshake callback, the
+  read-ahead function). A panic inside the library's own code on its own goroutines (peer connections, request
+  scheduling, hashing, trackers, DHT, web seeds, uTP) can't be recovered from outside and still ends the
+  process.
 
 ## 4. Size per ABI
 

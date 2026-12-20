@@ -49,7 +49,7 @@ internal class StreamServer(private val engine: TorrentEngine) : Closeable {
                     break // closed (anything thrown here would end the app: uncaught on this thread)
                 }
                 if (clients.size >= MAX_CONNECTIONS * 2) {
-                    runCatching { client.close() } // something is flooding us
+                    ignoreErrors { client.close() } // something is flooding us
                     continue
                 }
                 clients += client
@@ -57,7 +57,7 @@ internal class StreamServer(private val engine: TorrentEngine) : Closeable {
                     workers.execute { serve(client) }
                 } catch (_: RejectedExecutionException) {
                     clients -= client
-                    runCatching { client.close() }
+                    ignoreErrors { client.close() }
                 }
             }
         }
@@ -176,11 +176,11 @@ internal class StreamServer(private val engine: TorrentEngine) : Closeable {
 
     override fun close() {
         closed = true
-        runCatching { socket.close() }
-        current.values.toList().forEach { runCatching { it.close() } }
+        ignoreErrors { socket.close() }
+        current.values.toList().forEach { ignoreErrors { it.close() } }
         current.clear()
         // Unblocks threads stuck writing to a connection that stopped reading
-        synchronized(clients) { clients.toList() }.forEach { runCatching { it.close() } }
+        synchronized(clients) { clients.toList() }.forEach { ignoreErrors { it.close() } }
         workers.shutdownNow()
     }
 
