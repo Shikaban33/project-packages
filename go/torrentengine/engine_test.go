@@ -429,6 +429,11 @@ func TestCacheSurvivesReopenAndDeleteRemovesIt(t *testing.T) {
 	if !tr2.HasMetadata() || tr2.Stats().MetadataFrom != "cache" {
 		t.Fatalf("metadata was not cached: %+v", tr2.Stats())
 	}
+	// FileBytesCompleted counts verified pieces only, so everything it reported
+	// before the close is in the blob's bitmap now. (It used to count written
+	// but unchecked blocks too: the close then dropped the last piece before its
+	// hash check, and this read timed out with no peer to fetch it again.)
+	waitFor(t, "cached pieces known", func() bool { return tr2.FileBytesCompleted(idx) == int64(len(want)) })
 	r2, _ := tr2.NewReader(idx)
 	if got := readAll(t, r2, 0, int64(len(want))); !bytes.Equal(got, want) {
 		t.Fatal("cached file differs")
@@ -456,6 +461,120 @@ func TestOpenTwiceSharesTheTorrent(t *testing.T) {
 	b.Close(false)
 	if _, err := b.NewReader(0); err == nil {
 		t.Fatal("reader on a closed torrent")
+	}
+}
+
+// A magnet first, its .torrent a moment later (the desktop app opens at once
+// and fetches Nyaa's .torrent meanwhile): the second open installs the
+// metadata on the torrent already running, like a first open with the .torrent.
+func TestSecondOpenAddsMetadata(t *testing.T) {
+	s := newSwarm(t)
+	c, cfg := newTestClient(t, nil)
+	mi, err := metainfo.Load(bytes.NewReader(s.torrent))
+	if err != nil {
+		t.Fatal(err)
+	}
+	magnet := "magnet:?xt=urn:btih:" + mi.HashInfoBytes().HexString()
+	a, err := c.Open(magnet, nil, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.HasMetadata() || a.NumFiles() != 0 {
+		t.Fatal("metadata without a peer or a .torrent")
+	}
+	// Attached to the library client before the metadata arrives
+	waitFor(t, "attach", func() bool {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		return a.cur != nil
+	})
+
+	b, err := c.Open("", s.torrent, "udp://127.0.0.1:9/announce")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a != b {
+		t.Fatal("the second open made another torrent")
+	}
+	if !a.HasMetadata() || a.NumFiles() != 4 || a.Name() != "pack" {
+		t.Fatalf("metadata after the second open: %v %d %q", a.HasMetadata(), a.NumFiles(), a.Name())
+	}
+	if st := a.Stats(); st.MetadataFrom != "torrent" || st.MetadataMs < 0 {
+		t.Fatalf("stats: %+v", st)
+	}
+	a.mu.Lock()
+	trackers := append([]string(nil), a.src.trackers...)
+	a.mu.Unlock()
+	if len(trackers) != 1 || trackers[0] != "udp://127.0.0.1:9/announce" {
+		t.Fatalf("trackers of the second open: %v", trackers)
+	}
+	// Saved like a first open with the .torrent
+	if saved := loadSavedInfo(c.metaPath(mi.HashInfoBytes()), mi.HashInfoBytes()); saved == nil {
+		t.Fatalf("metadata not saved in %s", cfg.MetaDir)
+	}
+	// The running library torrent has it too: a reader gets data
+	s.connect(t, a)
+	idx := fileIndex(t, a, "e02.mkv")
+	want := s.data["e02.mkv"]
+	r, err := a.NewReader(idx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := readAll(t, r, 0, int64(len(want))); !bytes.Equal(got, want) {
+		t.Fatal("file differs")
+	}
+	r.Close()
+
+	// A third open with the .torrent again changes nothing
+	c3, err := c.Open(magnet, s.torrent, "")
+	if err != nil || c3 != a {
+		t.Fatalf("third open: %v same=%v", err, c3 == a)
+	}
+	// Opens are counted: three closes end it
+	a.Close(false)
+	c3.Close(false)
+	if _, err := b.NewReader(idx); err != nil {
+		t.Fatalf("still open once, but: %v", err)
+	}
+	b.Close(false)
+	if _, err := b.NewReader(idx); err == nil {
+		t.Fatal("reader on a closed torrent")
+	}
+}
+
+// The magnet's x.pe peers are dialled without any tracker or DHT, and again
+// after the network gate reopens (a new library client knows no peers).
+func TestMagnetPeersAreAddedOnEveryAttach(t *testing.T) {
+	s := newSwarm(t)
+	c, _ := newTestClient(t, nil)
+	mi, err := metainfo.Load(bytes.NewReader(s.torrent))
+	if err != nil {
+		t.Fatal(err)
+	}
+	magnet := "magnet:?xt=urn:btih:" + mi.HashInfoBytes().HexString() + "&x.pe=" + s.seedAddrs[0].Addr.String() + "&x.pe=example.org%3A6881"
+	tr, err := c.Open(magnet, s.torrent, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tr.Close(false)
+	if len(tr.src.peers) != 1 || tr.src.peers[0] != s.seedAddrs[0].Addr.String() {
+		t.Fatalf("peers kept: %v", tr.src.peers)
+	}
+	idx := fileIndex(t, tr, "e01.mkv")
+	want := s.data["e01.mkv"]
+	r, _ := tr.NewReader(idx)
+	defer r.Close()
+	// No s.connect: the magnet's peer is the only way to the data
+	if got := readAll(t, r, 0, 10000); !bytes.Equal(got, want[:10000]) {
+		t.Fatal("first read differs")
+	}
+	c.SetNetwork(false, "127.0.0.1")
+	c.SetNetwork(true, "127.0.0.1")
+	if !c.Running() {
+		t.Fatalf("engine did not restart: %s", c.Problem())
+	}
+	if got := readAll(t, r, 0, int64(len(want))); !bytes.Equal(got, want) {
+		t.Fatal("file differs after the gate reopened")
 	}
 }
 

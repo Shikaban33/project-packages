@@ -113,6 +113,22 @@ Threads: the suspend functions move to `Dispatchers.IO` themselves; `openBlockin
 The cache is yours to prune: each torrent is one folder `<cacheDir>/<infohash>.go`. Keep the `cacheEntry` of open
 sessions when you delete old ones.
 
+## Desktop (sidecar)
+
+Desktop apps that can't load the gomobile `.aar` (e.g. the NyaaTorrent Windows app, in Python) run the same Go
+engine as a separate process: `torrentengine-server` (`go/cmd/torrentengine-server`), one pure-Go binary
+(`torrentengine.exe` on Windows, ~14 MB). It serves a JSON control API and Range-capable stream URLs on
+`127.0.0.1` behind a random token, prints `{"port", "token", "version"}` as one line on stdout when ready, and
+exits when its stdin closes. **The wire protocol is in
+[`go/cmd/torrentengine-server/PROTOCOL.md`](go/cmd/torrentengine-server/PROTOCOL.md).** The safety rules below
+apply unchanged (the extension filter is the `-extensions` flag; `-no-network` and `-bind` are the VPN gate at
+start-up).
+
+Build (no C compiler needed, `CGO_ENABLED=0`): `bash torrent-engine/go/build-desktop.sh` runs vet and the tests
+(`SKIP_GO_TESTS=1` skips them) and writes `go/build/desktop/torrentengine.exe`; pass other `GOOS/GOARCH` targets
+as arguments (`linux/amd64 darwin/arm64`). A `torrent-engine-v*` tag also attaches `torrentengine.exe` to the
+GitHub Release of that tag.
+
 ## 3. Safety
 
 - **Network gate and VPN binding.** `NetworkPolicy(allowed = false)` closes the Go client itself: no socket exists,
@@ -220,8 +236,10 @@ git tag torrent-engine-v0.1.0
 git push origin torrent-engine-v0.1.0
 ```
 
-The workflow installs Go, the NDK and gomobile, runs `go/build.sh` (vet, tests, bind), then publishes
-`io.github.shikaban33:torrent-engine:0.1.0` with the job's `GITHUB_TOKEN`. It can also be started by hand
+The workflow first runs `go vet` and `go test` on `go/./...` (job `go-test`). After that two independent jobs
+run: `sidecar` builds `torrentengine.exe` (kept as an artifact, attached to the tag's GitHub Release) and
+`publish` runs `go/build.sh` (bind) and publishes `io.github.shikaban33:torrent-engine:0.1.0` with the job's
+`GITHUB_TOKEN`. A failed Maven publish doesn't stop the exe. It can also be started by hand
 (Actions → "torrent-engine: publish" → version). A version can't be published twice: bump it.
 
 By hand (credentials from `gpr.user`/`gpr.key` or `GITHUB_ACTOR`/`GITHUB_TOKEN`, never in the repo):

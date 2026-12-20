@@ -2,6 +2,7 @@ package torrentengine
 
 import (
 	"net"
+	"net/netip"
 	"path"
 	"strings"
 )
@@ -156,6 +157,34 @@ func splitTrackers(lines string) []string {
 		}
 		seen[l] = true
 		out = append(out, l)
+	}
+	return out
+}
+
+// parsePeerAddrs keeps the usable "x.pe" peers of a magnet (BEP 9): a numeric
+// IP and a port, IPv6 in brackets ("[2001:db8::1]:6881"). Host names are
+// dropped (resolving them would be a DNS lookup outside the bound sockets), as
+// are a missing or zero port, unspecified and link-local addresses and
+// duplicates. The result
+// is in "ip:port" form, IPv6 bracketed, IPv4-mapped IPv6 turned into IPv4.
+func parsePeerAddrs(list []string) []string {
+	var out []string
+	seen := map[string]bool{}
+	for _, s := range list {
+		ap, err := netip.ParseAddrPort(strings.TrimSpace(s))
+		if err != nil {
+			continue
+		}
+		ip := ap.Addr().Unmap()
+		if !ip.IsValid() || ip.IsUnspecified() || ip.IsLinkLocalUnicast() || ip.Zone() != "" || ap.Port() == 0 {
+			continue
+		}
+		a := netip.AddrPortFrom(ip, ap.Port()).String()
+		if seen[a] {
+			continue
+		}
+		seen[a] = true
+		out = append(out, a)
 	}
 	return out
 }

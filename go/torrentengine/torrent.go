@@ -103,6 +103,44 @@ func (t *Torrent) mergeTrackers(more []string) {
 	}
 }
 
+// mergePeers adds magnet peers ("x.pe") to the source, and to the running library torrent if there is one.
+func (t *Torrent) mergePeers(more []string) {
+	if len(more) == 0 {
+		return
+	}
+	t.mu.Lock()
+	var added []string
+	for _, a := range more {
+		if !containsString(t.src.peers, a) {
+			t.src.peers = append(t.src.peers, a)
+			added = append(added, a)
+		}
+	}
+	cur := t.cur
+	t.mu.Unlock()
+	if cur != nil && len(added) > 0 {
+		cur.AddPeers(peerInfos(added))
+	}
+}
+
+func containsString(list []string, s string) bool {
+	for _, x := range list {
+		if x == s {
+			return true
+		}
+	}
+	return false
+}
+
+// peerInfos: magnet peers as the library takes them (what it does itself for a magnet's x.pe).
+func peerInfos(addrs []string) []torrent.PeerInfo {
+	out := make([]torrent.PeerInfo, 0, len(addrs))
+	for _, a := range addrs {
+		out = append(out, torrent.PeerInfo{Addr: torrent.StringAddr(a), Source: torrent.PeerSourceDirect, Trusted: true})
+	}
+	return out
+}
+
 func tiers(trackers []string) [][]string {
 	out := make([][]string, 0, len(trackers))
 	for _, tr := range trackers {
@@ -111,14 +149,16 @@ func tiers(trackers []string) [][]string {
 	return out
 }
 
-// setInfoBytes installs the info dictionary (from a .torrent, the cache or peers).
-func (t *Torrent) setInfoBytes(b []byte) error {
+// setInfoBytes installs the info dictionary (from a .torrent, the cache or
+// peers; from says which, for Stats.MetadataFrom). installed is false when the
+// metadata was already known.
+func (t *Torrent) setInfoBytes(b []byte, from string) (installed bool, err error) {
 	if metainfo.HashBytes(b) != t.src.hash {
-		return errors.New("torrentengine: metadata does not match the info hash")
+		return false, errors.New("torrentengine: metadata does not match the info hash")
 	}
 	var info metainfo.Info
 	if err := bencode.Unmarshal(b, &info); err != nil {
-		return fmt.Errorf("torrentengine: bad metadata: %w", err)
+		return false, fmt.Errorf("torrentengine: bad metadata: %w", err)
 	}
 	var files []fileEnt
 	var off int64
@@ -133,12 +173,44 @@ func (t *Torrent) setInfoBytes(b []byte) error {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	if t.info != nil {
-		return nil
+		return false, nil
 	}
 	t.info, t.files = &info, files
 	t.src.infoBytes = b
+	if t.metaFrom == "" {
+		t.metaFrom = from
+	}
 	t.metaMs.CompareAndSwap(-1, msSince(t.opened))
 	t.signalLocked()
+	return true, nil
+}
+
+// addInfoBytes installs metadata that arrives after the torrent was opened
+// without it (a second Open with the .torrent): like a first open with the
+// .torrent, it is saved to MetaDir and given to the running library torrent,
+// whose metadata fetch from peers then ends. Called under Client.mu.
+func (t *Torrent) addInfoBytes(b []byte, from string) error {
+	installed, err := t.setInfoBytes(b, from)
+	if err != nil || !installed {
+		return err
+	}
+	t.mu.Lock()
+	cur := t.cur
+	trackers := append([]string(nil), t.src.trackers...)
+	t.mu.Unlock()
+	if cur != nil {
+		// GotInfo fires; watch() then re-applies background preloads. An error
+		// (the library torrent was just dropped) is fine: the next attach
+		// passes the info bytes in its spec.
+		_ = cur.SetInfoBytes(b)
+		// Wake reads that found no usable library torrent in between
+		t.mu.Lock()
+		t.signalLocked()
+		t.mu.Unlock()
+	}
+	if t.c.cfg.MetaDir != "" {
+		saveInfo(t.c.metaPath(t.src.hash), b, trackers)
+	}
 	return nil
 }
 
@@ -156,11 +228,17 @@ func (t *Torrent) attach(cl *torrent.Client) {
 	}
 	spec.InfoHash = t.src.hash
 	spec.InfoBytes = t.src.infoBytes
+	peers := append([]string(nil), t.src.peers...)
 	t.mu.Unlock()
 
 	tt, _, err := cl.AddTorrentSpec(spec)
 	if err != nil {
 		return
+	}
+	// The magnet's own peers: given to every new library client, since a
+	// closed gate or new bind addresses drop the old one with its peer list
+	if len(peers) > 0 {
+		tt.AddPeers(peerInfos(peers))
 	}
 	t.mu.Lock()
 	t.cur = tt
@@ -193,16 +271,14 @@ func (t *Torrent) watch(tt *torrent.Torrent, gen int) {
 	t.mu.Unlock()
 	if !known {
 		mi := tt.Metainfo()
-		if err := t.setInfoBytes(mi.InfoBytes); err != nil {
+		installed, err := t.setInfoBytes(mi.InfoBytes, "peers")
+		if err != nil {
 			return
 		}
-		t.mu.Lock()
-		if t.metaFrom == "" {
-			t.metaFrom = "peers"
-		}
-		trackers := append([]string(nil), t.src.trackers...)
-		t.mu.Unlock()
-		if t.c.cfg.MetaDir != "" {
+		if installed && t.c.cfg.MetaDir != "" {
+			t.mu.Lock()
+			trackers := append([]string(nil), t.src.trackers...)
+			t.mu.Unlock()
 			saveInfo(t.c.metaPath(t.src.hash), mi.InfoBytes, trackers)
 		}
 	}
@@ -315,7 +391,11 @@ func (t *Torrent) FileSize(index int) (size int64) {
 	return t.files[index].length
 }
 
-// FileBytesCompleted is how much of the file is downloaded and verified.
+// FileBytesCompleted is how much of the file is downloaded and verified: only
+// hash-checked pieces count. (The library's File.BytesCompleted also counts the
+// written blocks of pieces not checked yet. Those are lost when the torrent
+// closes before the check, so "all of it" from there didn't mean "all of it is
+// cached".)
 func (t *Torrent) FileBytesCompleted(index int) (n int64) {
 	defer recoverTo(t.c, nil)
 	tt, _, _, _ := t.current()
@@ -326,7 +406,12 @@ func (t *Torrent) FileBytesCompleted(index int) (n int64) {
 	if index < 0 || index >= len(files) {
 		return 0
 	}
-	return files[index].BytesCompleted()
+	for _, ps := range files[index].State() {
+		if ps.Ok && ps.Complete {
+			n += ps.Bytes
+		}
+	}
+	return n
 }
 
 // PieceLength is the piece size in bytes (0 before metadata).

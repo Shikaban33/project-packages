@@ -29,7 +29,10 @@ func TestStartRanges(t *testing.T) {
 }
 
 func TestPieceSpan(t *testing.T) {
-	for _, c := range []struct{ off, length, pl int64; b, e int }{
+	for _, c := range []struct {
+		off, length, pl int64
+		b, e            int
+	}{
 		{0, 1, 100, 0, 1}, {0, 100, 100, 0, 1}, {0, 101, 100, 0, 2}, {99, 2, 100, 0, 2}, {250, 100, 100, 2, 4}, {5, 0, 100, 0, 0},
 	} {
 		if b, e := pieceSpan(c.off, c.length, c.pl); b != c.b || e != c.e {
@@ -120,5 +123,42 @@ func TestBitmap(t *testing.T) {
 	bitSet(b, 9, false)
 	if bitGet(b, 9) {
 		t.Fatal("clear")
+	}
+}
+
+func TestParsePeerAddrs(t *testing.T) {
+	got := parsePeerAddrs([]string{
+		"1.2.3.4:6881",
+		" 10.0.0.1:51413 ",
+		"[2001:db8::1]:6881",
+		"[::ffff:5.6.7.8]:80", // IPv4-mapped: as IPv4
+		"1.2.3.4:6881",        // duplicate
+		"example.org:6881",    // host name: no DNS lookup
+		"1.2.3.4",             // no port
+		"1.2.3.4:0",           // zero port
+		"0.0.0.0:6881",        // unspecified
+		"[::]:6881",
+		"[fe80::1%eth0]:6881", // link-local with a zone
+		"169.254.1.1:6881",    // link-local
+		"2001:db8::2:6881",    // IPv6 without brackets is ambiguous
+		"",
+		"garbage",
+	})
+	want := []string{"1.2.3.4:6881", "10.0.0.1:51413", "[2001:db8::1]:6881", "5.6.7.8:80"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v want %v", got, want)
+	}
+	if got := parsePeerAddrs(nil); got != nil {
+		t.Fatalf("nil: %v", got)
+	}
+}
+
+func TestParseSourceKeepsMagnetPeers(t *testing.T) {
+	src, err := parseSource("magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&x.pe=1.2.3.4%3A6881&x.pe=%5B2001%3Adb8%3A%3A1%5D%3A51413&x.pe=bad", nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"1.2.3.4:6881", "[2001:db8::1]:51413"}; !reflect.DeepEqual(src.peers, want) {
+		t.Fatalf("peers %v want %v", src.peers, want)
 	}
 }

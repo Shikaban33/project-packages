@@ -265,6 +265,14 @@ func (c *Client) Open(magnet string, torrentBytes []byte, trackers string) (t *T
 	}
 	if old := c.torrents[src.hash]; old != nil {
 		old.mergeTrackers(src.trackers)
+		old.mergePeers(src.peers)
+		// A later open may bring the metadata the first one lacked (a magnet
+		// first, its .torrent a moment later): install it like a first open would
+		if src.infoBytes != nil {
+			if err := old.addInfoBytes(src.infoBytes, "torrent"); err != nil {
+				return nil, err
+			}
+		}
 		old.retain()
 		return old, nil
 	}
@@ -276,7 +284,7 @@ func (c *Client) Open(magnet string, torrentBytes []byte, trackers string) (t *T
 		}
 	}
 	if t.src.infoBytes != nil {
-		if err := t.setInfoBytes(t.src.infoBytes); err != nil {
+		if _, err := t.setInfoBytes(t.src.infoBytes, t.metaFrom); err != nil {
 			return nil, err
 		}
 		if t.metaFrom == "torrent" && c.cfg.MetaDir != "" {
@@ -525,10 +533,12 @@ func (b binder) listenPacket(network, _ string) (pc net.PacketConn, err error) {
 
 // source is what a torrent is opened from.
 type source struct {
-	hash      metainfo.Hash
-	name      string
-	trackers  []string
-	webseeds  []string
+	hash     metainfo.Hash
+	name     string
+	trackers []string
+	webseeds []string
+	// Peers named by the magnet ("x.pe"), "ip:port"; added on every attach
+	peers     []string
 	infoBytes []byte
 }
 
@@ -563,6 +573,7 @@ func parseSource(magnet string, torrentBytes []byte, extraTrackers []string) (*s
 		src.name = m.DisplayName
 		src.trackers = append(src.trackers, m.Trackers...)
 		src.webseeds = append(src.webseeds, m.Params["ws"]...)
+		src.peers = parsePeerAddrs(m.Params["x.pe"])
 		haveHash = true
 	}
 	if !haveHash {
