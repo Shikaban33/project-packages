@@ -29,7 +29,7 @@ No dependencies (standard library only), Python 3.10+.
 Install from this repo:
 
 ```bash
-uv add "versioning @ git+https://github.com/Shikaban33/project-packages@versioning-v0.1.0#subdirectory=versioning"
+uv add "versioning @ git+https://github.com/Shikaban33/project-packages@versioning-v0.1.1#subdirectory=versioning"
 ```
 
 ```python

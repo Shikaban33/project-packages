@@ -1,6 +1,6 @@
 [project]
 name = "versioning"
-version = "0.1.0"
+version = "0.1.1"
 description = "Versions from git tags (vX.Y.Z), and GitHub releases of the tagged builds."
 readme = "README.md"
 requires-python = ">=3.10"
