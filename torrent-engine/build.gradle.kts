@@ -172,7 +172,7 @@ publishing {
             pom {
                 name.set("torrent-engine")
                 description.set("BitTorrent streaming engine for Android (anacrolix/torrent via gomobile) with a seekable reader and a loopback HTTP server")
-                url.set("https://github.com/Shikaban33/trixx/tree/main/torrent-engine")
+                url.set("https://github.com/Shikaban33/project-packages/tree/main/torrent-engine")
                 licenses {
                     license {
                         name.set("MPL-2.0 (anacrolix/torrent and others), see README.md")
@@ -184,7 +184,7 @@ publishing {
     repositories {
         maven {
             name = "GitHubPackages"
-            url = uri("https://maven.pkg.github.com/Shikaban33/trixx")
+            url = uri("https://maven.pkg.github.com/Shikaban33/project-packages")
             credentials {
                 username = providers.environmentVariable("GITHUB_ACTOR").orElse(providers.gradleProperty("gpr.user")).orNull
                 password = providers.environmentVariable("GITHUB_TOKEN").orElse(providers.gradleProperty("gpr.key")).orNull

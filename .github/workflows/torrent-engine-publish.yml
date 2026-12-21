@@ -1,0 +1,164 @@
+# Builds the torrent-engine library (Go core + Kotlin API) and publishes it to
+# GitHub Packages (https://maven.pkg.github.com/Shikaban33/project-packages) as
+# io.github.shikaban33:torrent-engine:<version>, and builds
+# the desktop sidecar torrentengine.exe (go/build-desktop.sh, windows/amd64).
+#
+# Release: push a tag  torrent-engine-v<version>  (e.g. torrent-engine-v0.2.0 → 0.2.0).
+# Manual:  Actions → "torrent-engine: publish" → Run workflow, with a version.
+#
+# Jobs:
+#   go-test  go vet + go test on ./... (engine and sidecar). Both others need it.
+#   sidecar  builds torrentengine.exe and keeps it as a workflow artifact; a tag
+#            also attaches it to the GitHub Release named after the tag.
+#   publish  gomobile bind + the Maven publish.
+# sidecar and publish don't depend on each other: a failed Maven publish
+# doesn't stop the exe, and the other way round.
+name: "torrent-engine: publish"
+
+on:
+  push:
+    tags:
+      - "torrent-engine-v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish (e.g. 0.2.0 or 0.2.0-SNAPSHOT)"
+        required: true
+
+permissions:
+  contents: write # the GitHub Release with torrentengine.exe
+  packages: write
+
+concurrency:
+  group: torrent-engine-publish
+  cancel-in-progress: false
+
+jobs:
+  go-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        id: version
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            v="$INPUT_VERSION"
+          else
+            v="${GITHUB_REF_NAME#torrent-engine-v}"
+          fi
+          if ! echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$'; then
+            echo "Bad version: '$v'" >&2; exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: torrent-engine/go/go.mod
+          cache-dependency-path: torrent-engine/go/go.sum
+
+      - name: go vet and go test (engine and sidecar, loopback swarms only)
+        working-directory: torrent-engine/go
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          go vet -tags "nowebtorrent nosqlite" ./...
+          go test -tags "nowebtorrent nosqlite" ./...
+
+  sidecar:
+    needs: go-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: torrent-engine/go/go.mod
+          cache-dependency-path: torrent-engine/go/go.sum
+
+      - name: Desktop sidecar (torrentengine.exe)
+        env:
+          ENGINE_VERSION: ${{ needs.go-test.outputs.version }}
+          SKIP_GO_TESTS: "1" # the go-test job ran them
+        run: bash torrent-engine/go/build-desktop.sh windows/amd64
+
+      - name: Keep the desktop sidecar
+        uses: actions/upload-artifact@v4
+        with:
+          name: torrentengine-desktop-${{ needs.go-test.outputs.version }}
+          path: torrent-engine/go/build/desktop/torrentengine.exe
+
+      - name: Attach the desktop sidecar to the GitHub Release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/torrent-engine-v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          exe=torrent-engine/go/build/desktop/torrentengine.exe
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$exe" --clobber
+          else
+            gh release create "$TAG" "$exe" --title "$TAG" --notes "torrent-engine $TAG: Maven package io.github.shikaban33:torrent-engine, plus the desktop sidecar torrentengine.exe (protocol: torrent-engine/go/cmd/torrentengine-server/PROTOCOL.md)."
+          fi
+
+  publish:
+    needs: go-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      NDK_VERSION: "28.2.13676358"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: torrent-engine/go/go.mod
+          cache-dependency-path: torrent-engine/go/go.sum
+
+      - name: Android NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${NDK_VERSION}" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+
+      - name: gomobile and gobind (the golang.org/x/mobile version in go.mod)
+        working-directory: torrent-engine/go
+        run: |
+          go install golang.org/x/mobile/cmd/gomobile golang.org/x/mobile/cmd/gobind
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Go core (gomobile bind)
+        env:
+          SKIP_GO_TESTS: "1" # the go-test job ran them
+        run: bash torrent-engine/go/build.sh
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Publish to GitHub Packages
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ENGINE_VERSION: ${{ needs.go-test.outputs.version }}
+        run: |
+          chmod +x gradlew
+          # gradle.properties pins org.gradle.java.home to the dev machine's JDK: point it at this runner's
+          ./gradlew --no-daemon -Dorg.gradle.java.home="$JAVA_HOME" \
+            -PtorrentEngine.version="$ENGINE_VERSION" \
+            -PtorrentEngine.goAar=go/build/torrentengine.aar \
+            :torrent-engine:publishReleasePublicationToGitHubPackagesRepository
+
+      - name: Keep the built .aar
+        uses: actions/upload-artifact@v4
+        with:
+          name: torrent-engine-${{ needs.go-test.outputs.version }}
+          path: torrent-engine/build/outputs/aar/*.aar

@@ -1,0 +1,21 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+.cxx/
+captures/
+# Go / gomobile output (torrent-engine/go/build/: the .aar and the desktop sidecar)
+go/build/
+*.aar
+*.exe
+# Signing keys and secrets
+*.keystore
+*.jks
+release-key*
+.env
+# Python
+__pycache__/
+.venv/
+*.egg-info/

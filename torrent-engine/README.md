@@ -10,14 +10,14 @@ seekable reader or through a `http://127.0.0.1` URL that any player
   streaming layer of our own (`go/torrentengine`), bound to Android with gomobile.
 - API: Kotlin, coroutine-friendly (`suspend`, `Flow`), no Compose, no app-specific types.
 - Artifact: `io.github.shikaban33:torrent-engine:<version>` on GitHub Packages
-  (`https://maven.pkg.github.com/Shikaban33/trixx`). minSdk 26.
+  (`https://maven.pkg.github.com/Shikaban33/project-packages`). minSdk 26.
 
 Used by Trixx (`AnacrolixEngine.kt`, as an adapter to its own `StreamEngine`) and meant for the NyaaTorrent app too.
 
 ## 1. Add it to an app
 
 GitHub Packages needs a token even to download, and this repository is private, so the account must be able to
-read `Shikaban33/trixx`.
+read `Shikaban33/project-packages`.
 
 1. Make a GitHub **personal access token (classic)** with the `read:packages` scope (GitHub → Settings →
    Developer settings → Personal access tokens). For publishing by hand also `write:packages`.
@@ -38,7 +38,7 @@ read `Shikaban33/trixx`.
            mavenCentral()
            maven {
                name = "GitHubPackages"
-               url = uri("https://maven.pkg.github.com/Shikaban33/trixx")
+               url = uri("https://maven.pkg.github.com/Shikaban33/project-packages")
                credentials {
                    username = providers.gradleProperty("gpr.user").orElse(providers.environmentVariable("GITHUB_ACTOR")).orNull
                    password = providers.gradleProperty("gpr.key").orElse(providers.environmentVariable("GITHUB_TOKEN")).orNull
@@ -53,7 +53,7 @@ read `Shikaban33/trixx`.
 
    ```kotlin
    dependencies {
-       implementation("io.github.shikaban33:torrent-engine:0.1.0")
+       implementation("io.github.shikaban33:torrent-engine:0.2.0")
    }
    ```
 
@@ -229,7 +229,7 @@ from another machine): `-PtorrentEngine.goAar=/path/to/torrentengine.aar`. Nothi
 
 ### Publish a version
 
-By tag (CI, `.github/workflows/torrent-engine-publish.yml`):
+By tag (CI, `.github/workflows/torrent-engine-publish.yml` at the repository root):
 
 ```bash
 git tag torrent-engine-v0.1.0

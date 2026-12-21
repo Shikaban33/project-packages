@@ -1,5 +1,5 @@
 # Sourced by build.sh. On the Trixx dev machine (Windows, Git Bash) this points
-# at the user-local Go toolchain (docs/perf/route2.md §1). Anywhere else (CI,
+# at the user-local Go toolchain (Trixx's docs/perf/route2.md §1). Anywhere else (CI,
 # another machine) it changes nothing: Go, gomobile and the NDK come from PATH,
 # ANDROID_HOME and ANDROID_NDK_HOME.
 if [ -n "${LOCALAPPDATA:-}" ] && command -v cygpath >/dev/null 2>&1; then
