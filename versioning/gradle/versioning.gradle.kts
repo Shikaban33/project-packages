@@ -13,7 +13,7 @@
 //   android { defaultConfig { versionName = tagVersionName; versionCode = tagVersionCode } }
 //
 // Gradle properties (gradle.properties or -P):
-//   versioning.prefix=v          the tag prefix (e.g. trixx-v)
+//   versioning.prefix=v          the tag prefix (e.g. app-v)
 //   versioning.fallback=0.0.0    the version without a tag
 //   versioning.version=1.2.3     use this instead of the tags (e.g. in CI)
 

@@ -6,7 +6,7 @@ GitHub releases of the tagged builds. One rule for Python and for Gradle
 
 ## The rule
 
-A project tags its releases `<prefix>X.Y.Z`, e.g. `v2.1.0`, or `trixx-v1.0.0`
+A project tags its releases `<prefix>X.Y.Z`, e.g. `v2.1.0`, or `app-v1.0.0`
 when a repo holds several things tagged separately. Tags with another prefix
 are ignored.
 
@@ -47,7 +47,7 @@ Command line:
 ```bash
 versioning version                      # 2.1.0
 versioning version --code               # 2010000
-versioning version --prefix trixx-v --fallback 0.1.0
+versioning version --prefix app-v --fallback 0.1.0
 ```
 
 ## Gradle (Android)
@@ -72,7 +72,7 @@ Settings, in `gradle.properties` or with `-P`:
 
 | Property | Default | |
 |---|---|---|
-| `versioning.prefix` | `v` | the tag prefix, e.g. `trixx-v` |
+| `versioning.prefix` | `v` | the tag prefix, e.g. `app-v` |
 | `versioning.fallback` | `0.0.0` | the version without a tag |
 | `versioning.version` | | use this instead of the tags (e.g. in CI) |
 

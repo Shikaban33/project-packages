@@ -1,6 +1,6 @@
 // Command torrentengine-server runs the torrent engine (../../torrentengine) as
 // a separate local process with a loopback HTTP API, for desktop apps that
-// can't load the gomobile .aar (e.g. the NyaaTorrent Windows app). The wire
+// can't load the gomobile .aar (e.g. a Python app on Windows). The wire
 // protocol is in PROTOCOL.md next to this file.
 //
 // Build (pure Go, no C compiler):

@@ -1,7 +1,7 @@
 # torrentengine-server: wire protocol (v1)
 
 `torrentengine-server` runs the Go engine (`../../torrentengine`) as a separate local process. Desktop
-apps that can't load the gomobile `.aar` use it, such as the NyaaTorrent Windows app (Python). It is a
+apps that can't load the gomobile `.aar` use it, such as a Python app on Windows. It is a
 single pure-Go binary (`CGO_ENABLED=0`, tags `nowebtorrent nosqlite`), for example `torrentengine.exe`.
 
 ## Start

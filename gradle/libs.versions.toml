@@ -1,4 +1,4 @@
-# Versions mirror the apps that use these packages (Trixx's gradle/libs.versions.toml)
+# Versions mirror the apps that use these packages (their gradle/libs.versions.toml)
 [versions]
 agp = "9.5.3"
 kotlin = "2.5.0"

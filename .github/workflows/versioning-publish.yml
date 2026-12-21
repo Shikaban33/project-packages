@@ -1,0 +1,77 @@
+# Tests and builds the versioning package (Python, versioning/) and attaches the
+# wheel and sdist to a GitHub Release. Python packages don't go to GitHub
+# Packages; projects install from the tag (versioning/README.md) or the wheel.
+#
+# Release: push a tag  versioning-v<version>  (e.g. versioning-v0.1.0 -> 0.1.0).
+#          The version must match `version` in versioning/pyproject.toml.
+# Manual:  Actions -> "versioning: publish" -> Run workflow: tests and builds,
+#          keeps the files as a workflow artifact, makes no release.
+name: "versioning: publish"
+
+on:
+  push:
+    tags:
+      - "versioning-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write # the GitHub Release
+
+concurrency:
+  group: versioning-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: versioning
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Version
+        id: version
+        run: |
+          v=$(sed -n 's/^version *= *"\(.*\)"/\1/p' pyproject.toml | head -n1)
+          if [ -z "$v" ]; then echo "No version in pyproject.toml" >&2; exit 1; fi
+          if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            tag_v="${GITHUB_REF_NAME#versioning-v}"
+            if [ "$tag_v" != "$v" ]; then
+              echo "Tag $GITHUB_REF_NAME doesn't match pyproject.toml version $v" >&2; exit 1
+            fi
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - name: Tests (Python 3.10 and 3.13)
+        env:
+          PYTHONPATH: src
+        run: |
+          for py in 3.10 3.13; do
+            echo "== Python $py"
+            uv run --no-project --python "$py" python -m unittest discover -s tests -v
+          done
+
+      - name: Build wheel and sdist
+        run: uv build --out-dir dist
+
+      - name: Keep the built files
+        uses: actions/upload-artifact@v4
+        with:
+          name: versioning-${{ steps.version.outputs.version }}
+          path: versioning/dist/*
+
+      - name: GitHub Release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --title "$TAG" --notes "versioning ${{ steps.version.outputs.version }}. Install: uv add \"versioning @ git+https://github.com/${{ github.repository }}@$TAG#subdirectory=versioning\""
+          fi

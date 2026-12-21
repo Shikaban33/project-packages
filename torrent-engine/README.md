@@ -12,8 +12,6 @@ seekable reader or through a `http://127.0.0.1` URL that any player
 - Artifact: `io.github.shikaban33:torrent-engine:<version>` on GitHub Packages
   (`https://maven.pkg.github.com/Shikaban33/project-packages`). minSdk 26.
 
-Used by Trixx (`AnacrolixEngine.kt`, as an adapter to its own `StreamEngine`) and meant for the NyaaTorrent app too.
-
 ## 1. Add it to an app
 
 GitHub Packages needs a token even to download, and this repository is private, so the account must be able to
@@ -115,7 +113,7 @@ sessions when you delete old ones.
 
 ## Desktop (sidecar)
 
-Desktop apps that can't load the gomobile `.aar` (e.g. the NyaaTorrent Windows app, in Python) run the same Go
+Desktop apps that can't load the gomobile `.aar` (e.g. a Python app on Windows) run the same Go
 engine as a separate process: `torrentengine-server` (`go/cmd/torrentengine-server`), one pure-Go binary
 (`torrentengine.exe` on Windows, ~14 MB). It serves a JSON control API and Range-capable stream URLs on
 `127.0.0.1` behind a random token, prints `{"port", "token", "version"}` as one line on stdout when ready, and
@@ -180,8 +178,8 @@ library is always `libgojni.so`: two gomobile-built libraries in one APK clash.
 
 ## 5. Licences (not legal advice)
 
-The Go core links 49 packages, none with a copyleft licence stronger than MPL-2.0 (`go-licenses report`, see
-Trixx's `docs/perf/route2.md` §6 for the full list):
+The Go core links 49 packages, none with a copyleft licence stronger than MPL-2.0 (`go-licenses report`
+for the full list):
 
 | Licence | Modules (main ones) |
 |---|---|
@@ -219,7 +217,7 @@ gobind and the NDK are installed**:
   `go install golang.org/x/mobile/cmd/gomobile golang.org/x/mobile/cmd/gobind` (same x/mobile version as go.mod).
 - NDK 28.2.13676358 (`sdkmanager "ndk;28.2.13676358"`), with `ANDROID_HOME`/`ANDROID_NDK_HOME` set.
 - Windows: Git Bash (found next to `git.exe` on PATH, or `-PtorrentEngine.bash=C:/path/to/bash.exe`).
-  On the Trixx machine, `go/env.sh` points at the user-local toolchain in `%LOCALAPPDATA%\trixx-toolchain`.
+  On the Windows dev machine, `go/env.sh` points at the user-local toolchain in `%LOCALAPPDATA%\trixx-toolchain`.
 
 Gradle builds skip the Go tests (`-PtorrentEngine.goTests=true` runs them); run them with
 `bash torrent-engine/go/build.sh` (vet, test, bind).

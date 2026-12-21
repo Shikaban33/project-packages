@@ -8,7 +8,7 @@
 # Called by Gradle (:torrent-engine:buildGoAar) and by the publish workflow.
 # Needs Go, gomobile + gobind (same golang.org/x/mobile version as go.mod) and
 # the Android NDK (ANDROID_NDK_HOME, or ANDROID_HOME with an ndk/ folder).
-# On the Trixx dev machine env.sh points at the user-local toolchain.
+# On the Windows dev machine env.sh points at the user-local toolchain.
 #
 # Environment:
 #   SKIP_GO_TESTS=1   skip go vet / go test (Gradle builds do; the workflow doesn't)

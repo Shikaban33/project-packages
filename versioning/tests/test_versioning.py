@@ -52,7 +52,7 @@ class Parse(unittest.TestCase):
         self.assertEqual(parse_describe("v2.1.0-0-gc11d01b\n"), "2.1.0")
         self.assertEqual(parse_describe("v2.1.0-5-gabc1234"), "2.1.0-dev.5")
         self.assertEqual(
-            parse_describe("trixx-v1.0.0-2-gabc", prefix="trixx-v"), "1.0.0-dev.2"
+            parse_describe("app-v1.0.0-2-gabc", prefix="app-v"), "1.0.0-dev.2"
         )
         self.assertIsNone(parse_describe("torrent-engine-v0.2.0-0-gabc"))
         self.assertIsNone(parse_describe(""))
@@ -97,10 +97,10 @@ class FromGit(unittest.TestCase):
     def test_other_prefixes_dont_count(self):
         r = self.repo
         r.commit()
-        r.tag("trixx-v1.0.0")
+        r.tag("app-v1.0.0")
         r.commit()
         r.tag("torrent-engine-v0.2.0")  # newer, but another prefix
-        self.assertEqual(from_git(r.root, prefix="trixx-v"), "1.0.0-dev.1")
+        self.assertEqual(from_git(r.root, prefix="app-v"), "1.0.0-dev.1")
         self.assertIsNone(from_git(r.root))  # no plain v tags
 
     def test_not_a_repo(self):

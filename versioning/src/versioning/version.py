@@ -1,6 +1,6 @@
 """Versions from git tags.
 
-A project tags its releases <prefix>X.Y.Z (e.g. v2.1.0, or trixx-v1.0.0 when a
+A project tags its releases <prefix>X.Y.Z (e.g. v2.1.0, or app-v1.0.0 when a
 repo holds several things with their own tags). Every build then gets:
 
 - "2.1.0" on the tagged commit,

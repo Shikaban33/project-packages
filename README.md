@@ -1,14 +1,13 @@
 # project-packages
 
-Shared packages used by several of my projects (NyaaTorrent, Trixx, ...).
-Each package lives in its own folder, is self-contained, and is released on
+Shared packages for my projects. Each package lives in its own folder, is self-contained, and is released on
 its own.
 
-| Package | What it is | Used by |
-|---|---|---|
-| [`torrent-engine/`](torrent-engine/) | Streaming torrent engine: Go core, Android library (Maven `io.github.shikaban33:torrent-engine`), desktop sidecar | NyaaTorrent, Trixx |
-| [`versioning/`](versioning/) | Versions from git tags (`vX.Y.Z`) for Python and Gradle builds, and GitHub releases of the tagged builds | NyaaTorrent, Trixx |
-| [`release-picker/`](release-picker/) | Release-name parsing, ranking and the "Watch" pick for torrent apps: plain Kotlin/JVM (Maven `io.github.shikaban33:release-picker`) | Trixx (NyaaTorrent later, with its own name parser) |
+| Package | What it is |
+|---|---|
+| [`torrent-engine/`](torrent-engine/) | Streaming torrent engine: Go core, Android library (Maven `io.github.shikaban33:torrent-engine`), desktop sidecar |
+| [`versioning/`](versioning/) | Versions from git tags (`vX.Y.Z`) for Python and Gradle builds, and GitHub releases of the tagged builds |
+| [`release-picker/`](release-picker/) | Release-name parsing, ranking and the "Watch" pick for torrent apps: plain Kotlin/JVM (Maven `io.github.shikaban33:release-picker`) |
 
 ## Conventions
 
@@ -87,7 +86,7 @@ git push origin torrent-engine-v0.2.1
 
 The package's workflow (`.github/workflows/<package>-publish.yml`) tests, builds and publishes that version
 (it can also be started by hand from the Actions tab). A version can't be published twice: bump it. Then raise
-the version in the apps (Trixx: `gradle/libs.versions.toml`).
+the version in the apps that use it (usually `gradle/libs.versions.toml`).
 
 ## Local development: work on a package and an app at once
 
@@ -102,7 +101,7 @@ packages.useLocal=true
 packages.local=../project-packages
 ```
 
-The app's `settings.gradle.kts` (Trixx has this):
+The app's `settings.gradle.kts`:
 
 ```kotlin
 if (providers.gradleProperty("packages.useLocal").orNull == "true") {

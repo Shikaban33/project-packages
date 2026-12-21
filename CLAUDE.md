@@ -1,6 +1,6 @@
 # Working rules for agents (project-packages)
 
-This repository holds the reusable packages of Shikaban33's apps (Trixx, NyaaTorrent). Read `README.md`
+This repository holds Shikaban33's reusable packages. Read `README.md`
 first, then the README of the package you work on.
 
 ## Packages live here
@@ -16,6 +16,8 @@ first, then the README of the package you work on.
   Packages in other languages keep their own build files in their folder.
 - Don't touch another package's folder, workflow or tags unless the task is about it; several sessions add
   packages here. Stage files by name, never `git add -A` / `git add .`.
+- **Never write which apps use a package**: no "Used by" column, no app names in READMEs, docs, comments,
+  examples or release notes. Describe a package by what it does, and use neutral examples (`app-v1.0.0`).
 - Apps use packages as published artifacts (GitHub Packages, `https://maven.pkg.github.com/Shikaban33/project-packages`);
   for work on a package and an app at once use the composite-build override (`README.md`), don't copy code
   back into the app.
@@ -55,4 +57,4 @@ first, then the README of the package you work on.
   WSL's `bash.exe` (Gradle finds Git Bash next to `git.exe`, or `-PtorrentEngine.bash=<path>`).
 - Always keep the build tags `nowebtorrent nosqlite` (licences and safety, `torrent-engine/README.md` §5).
 - `-PtorrentEngine.goAar=<prebuilt .aar>` builds the module without Go.
-- Known flaky on CI: `TestCacheSurvivesReopenAndDeleteRemovesIt` can time out (Trixx `docs/FIXES.md` B3).
+- Known flaky on CI: `TestCacheSurvivesReopenAndDeleteRemovesIt` can time out.
