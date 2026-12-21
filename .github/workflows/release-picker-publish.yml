@@ -1,0 +1,66 @@
+# Tests the release-picker library (plain Kotlin/JVM) and publishes it to GitHub Packages
+# (https://maven.pkg.github.com/Shikaban33/project-packages) as io.github.shikaban33:release-picker:<version>.
+#
+# Release: push a tag  release-picker-v<version>  (e.g. release-picker-v0.1.0 → 0.1.0).
+# Manual:  Actions → "release-picker: publish" → Run workflow, with a version.
+name: "release-picker: publish"
+
+on:
+  push:
+    tags:
+      - "release-picker-v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish (e.g. 0.1.0 or 0.1.0-SNAPSHOT)"
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: release-picker-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        id: version
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            v="$INPUT_VERSION"
+          else
+            v="${GITHUB_REF_NAME#release-picker-v}"
+          fi
+          if ! echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$'; then
+            echo "Bad version: '$v'" >&2; exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Test and publish to GitHub Packages
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PICKER_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          chmod +x gradlew
+          # gradle.properties pins org.gradle.java.home to the dev machine's JDK: point it at this runner's
+          ./gradlew --no-daemon -Dorg.gradle.java.home="$JAVA_HOME" \
+            -PreleasePicker.version="$PICKER_VERSION" \
+            :release-picker:test \
+            :release-picker:publishMavenPublicationToGitHubPackagesRepository

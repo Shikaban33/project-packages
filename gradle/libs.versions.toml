@@ -14,3 +14,5 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 # Not applied: only pins AGP's built-in Kotlin to the catalog's Kotlin version (build.gradle.kts)
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+# Plain Kotlin/JVM modules (release-picker)
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

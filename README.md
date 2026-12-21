@@ -8,7 +8,7 @@ its own.
 |---|---|---|
 | [`torrent-engine/`](torrent-engine/) | Streaming torrent engine: Go core, Android library (Maven `io.github.shikaban33:torrent-engine`), desktop sidecar | NyaaTorrent, Trixx |
 | [`versioning/`](versioning/) | Versions from git tags (`vX.Y.Z`) for Python and Gradle builds, and GitHub releases of the tagged builds | NyaaTorrent, Trixx |
-| `release-picker/` | coming | Trixx |
+| [`release-picker/`](release-picker/) | Release-name parsing, ranking and the "Watch" pick for torrent apps: plain Kotlin/JVM (Maven `io.github.shikaban33:release-picker`) | Trixx (NyaaTorrent later, with its own name parser) |
 
 ## Conventions
 

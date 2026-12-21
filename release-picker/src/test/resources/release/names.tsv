@@ -1,0 +1,257 @@
+# Real release names (Jacred trackers, Torrentio, Peerflix, TorrentsDB, apibay, Knaben responses, Dec 2026)
+# with the values ReleaseInfo.parse should give. Read by ReleaseNamesTableTest.
+# Columns (TAB-separated): source, name, season, episodes, seasons, pack, resolution, russian, voiceover, cam, bug
+#   season: number or "-" (none / several); episodes, seasons: "-" (empty), "3", "3,4" or "1-13"
+#   pack: "pack" or "-"; resolution: UHD FHD HD SD UNKNOWN; russian: "ru" or "-"; voiceover: DUB MVO DVO AVO UNKNOWN; cam: "cam" or "-"
+#   "*" in any value column = not checked.
+#   bug: "-" = the parser must give exactly these values. "B<n>" = the EXPECTED values are what the parser
+#   should give, but it does not yet (known defect n, listed in ReleaseNamesTableTest); the test prints such rows
+#   without failing. When a defect is fixed, set the bug column of its rows to "-".
+source	name	season	episodes	seasons	pack	resolution	russian	voiceover	cam	bug
+kinozal	Во все тяжкие (1-5 сезоны: 1-62 серии из 62) / Breaking Bad / 2008-2013 / ПМ (LostFilm), ПД (Кубик в Кубе) СТ / BDRip (720p)	-	1-62	1-5	pack	HD	ru	MVO	-	-
+kinozal	Во все тяжкие (2 сезон: 1-13 серии из 13) / Breaking Bad / 2009 / 2 x ПМ, 2 x ПД, СТ / Blu-Ray Remux (1080p)	2	1-13	2	pack	FHD	ru	MVO	-	-
+kinozal	Интерстеллар / Interstellar (IMAX Edition) / 2014 / ДБ, ПМ, АП (Живов, Сербин, Есарев), СТ / 4K, HEVC, SDR / BDRip (2160p)	-	-	-	-	UHD	ru	DUB	-	-
+kinozal	Интерстеллар / Interstellar (IMAX Edition) / 2014 / ПМ / HDRip	-	-	-	-	SD	ru	MVO	-	-
+kinozal	Во все тяжкие (1 сезон: 1-7 серии из 7) / Breaking Bad / 2008 / 2 x ПМ, ПД, АП (Сербин), СТ / Blu-Ray Remux (1080p)	1	1-7	1	pack	FHD	ru	MVO	-	-
+kinozal	Интерстеллар / Interstellar (IMAX Edition) / 2014 / 2 x ДБ, ПМ, АП (Сербин, Живов, Есарев), СТ / 4K, HEVC, HDR / Blu-Ray Remux (2160p)	-	-	-	-	UHD	ru	DUB	-	-
+kinozal	Интерстеллар / Interstellar (IMAX Edition) / 2014 / ДБ, СТ / Blu-Ray Remux (1080p)	-	-	-	-	FHD	ru	DUB	-	-
+kinozal	Во все тяжкие (1 сезон: 7 серий из 7) / Breaking Bad / 2008 / ПМ (LostFilm, FoxCrime), ПД (Кубик в Кубе), ЛО (Foxlight), АП (Сербин) / WEB-DL (2160p)	1	*	1	pack	UHD	ru	MVO	-	-
+kinozal	Во все тяжкие (2 сезон: 1-13 серии из 13) / Breaking Bad / 2009 / АП (Пучков) / WEB-DL (1080p)	2	1-13	2	pack	FHD	ru	AVO	-	-
+kinozal	Во все тяжкие (5 сезон: 16 серий из 16) / Breaking Bad / 2012-2013 / ПМ (LostFilm, AMEDIA), ПД (Кубик в Кубе) / WEB-DL (2160p)	5	*	5	pack	UHD	ru	MVO	-	-
+kinozal	Наука "Интерстеллар" / The Science of Interstellar / 2014 / ЛО, СТ / HDRip	-	-	-	-	SD	ru	AVO	-	-
+kinozal	Во все тяжкие (1-3 сезоны: 33 серии из 33) / Breaking Bad / 2008-2010 / ПМ (Lostfilm), СТ / BDRip	-	*	1-3	pack	SD	ru	MVO	-	-
+kinozal	Во все тяжкие (1-5 сезоны: 1-62 серии из 62) / Breaking Bad / 2008-2013 / ПД (Кубик в Кубе) / HEVC / BDRip (1080p)	-	1-62	1-5	pack	FHD	ru	DVO	-	-
+kinozal	Во все тяжкие (3 сезон: 1-13 серии из 13) / Breaking Bad / 2010 / АП (Пучков) / WEB-DL (1080p)	3	1-13	3	pack	FHD	ru	AVO	-	-
+kinozal	Интерстеллар / Interstellar (IMAX Edition) / 2014 / ДБ, ПМ, АП (Есарев), СТ / BDRip (1080p)	-	-	-	-	FHD	ru	DUB	-	-
+kinozal	Во все тяжкие (1 сезон: 1-7 серии из 7) / Breaking Bad / 2008 / АП (Сербин) / 2 x DVD-5	1	1-7	1	pack	SD	ru	AVO	-	-
+rutor	Полёт до Пандоры. Первый межпланетный перелёт Cosmic Journeys. / Voyage to Pandora The First Interstellar Flight (2010) WebRip	-	-	-	-	UNKNOWN	ru	UNKNOWN	-	-
+rutor	Во все тяжкие / Breaking Bad [S02] (2009) WEB-DL 720p	2	-	2	pack	HD	ru	UNKNOWN	-	-
+rutor	Во все тяжкие / Breaking Bad [S01-05] (2008-2013) BDRip от qqss44 | Кубик в Кубе	-	-	1-5	pack	SD	ru	DVO	-	-
+rutor	Интерстеллар / Interstellar (2014) BDRip 1080p от ExKinoRay | IMAX Edition | D, Р, A | Лицензия	-	-	-	-	FHD	ru	DUB	-	-
+rutor	Во все тяжкие / Breaking Bad [S01-05] (2008-2013) BDRip от qqss44 | LostFilm	-	-	1-5	pack	SD	ru	MVO	-	-
+rutor	Войны за независимость: Восстание / Межзвездные войны / Interstellar Wars (2016) WEB-DL 1080p | P	-	-	-	-	FHD	ru	MVO	-	-
+rutor	Интерстеллар / Interstellar (2014) BDRip 720p от NNNB | IMAX Edition | D, P, A | Лицензия	-	-	-	-	HD	ru	DUB	-	-
+rutor	Во все тяжкие / Breaking Bad [S01-05] (2008-2013) BDRip | D	-	-	1-5	pack	SD	ru	DUB	-	-
+rutor	Интерстеллар / Interstellar (2014) BDRip-AVC от zOJIOtOi | IMAX Edition | Лицензия	-	-	-	-	SD	ru	DUB	-	-
+rutor	Во все тяжкие / Breaking Bad [S05] (2012) HDRip от Scarabey l LostFilm	5	-	5	pack	SD	ru	MVO	-	-
+rutor	Интерстеллар / Interstellar (2014) BDRip 720p | IMAX Edition | D, Р, A | Лицензия	-	-	-	-	HD	ru	DUB	-	-
+rutor	Интерстеллар / Interstellar (2014) BDRip-AVC от MediaClub | IMAX Edition | P	-	-	-	-	SD	ru	MVO	-	-
+rutor	Во все тяжкие / Breaking Bad [S01] (2008) BDRip-HEVC 1080p | D, P, P2	1	-	1	pack	FHD	ru	DUB	-	-
+rutor	Интерстеллар / Interstellar (2014) BDRip от New-Team | IMAX Edition | D | Лицензия	-	-	-	-	SD	ru	DUB	-	-
+rutracker	Интерстеллар / Interstellar (Кристофер Нолан / Christopher Nolan) [2014, США, Великобритания, фантастика, драма, приключения, BDRip-AVC] [IMAX Edition] Dub + Sub (Rus, Ukr, Eng)	-	-	-	-	SD	ru	DUB	-	-
+rutracker	Интерстеллар / Interstellar (Кристофер Нолан / Christopher Nolan) [2014, США, Великобритания, фантастика, боевик, детектив, приключения, UHD Blu-ray disc 2160p] [IMAX] Dub (EUR) + Sub Rus, Eng + Original Eng	-	-	-	-	UHD	ru	DUB	-	-
+rutracker	Интерстеллар / Interstellar (Кристофер Нолан / Christopher Nolan) [2014, США, Великобритания, фантастика, боевик, детектив, приключения, UHD BDRip 1080p, HDR10] [IMAX] Dub + MVO + 2x AVO + 2x VO + Original (Eng) + Sub (Rus, Eng)	-	-	-	-	FHD	ru	DUB	-	-
+rutracker	Во все тяжкие / Breaking Bad / Сезон: 4 / Серии: 1-13 (13) (Винс Гиллиган, Адам Бернстайн) [2011, США, драма, криминал, BDRip 1080p] MVO (LostFilm) + DVO (Кубик в Кубе) + Original + Sub (Rus, Eng)	4	1-13	4	pack	FHD	ru	MVO	-	-
+rutracker	Интерстеллар / Interstellar (Кристофер Нолан / Christopher Nolan) [2014, США, Великобритания, Канада, фантастика, драма, приключения, Blu-ray disc 1080p] [CEE] Dub + Sub Rus, Eng + Original Eng	-	-	-	-	FHD	ru	DUB	-	-
+rutracker	Космическая Элла / Interstellar Ella / Сезон: 1 / Серии: 1-52 из 52 (Фрек Квартье, Том Ван Гестел) [2022, Канада, Бельгия, мультфильм, фантастика, приключения, семейный, детский, WEB-DL 1080p] MVO + Original	1	1-52	1	pack	FHD	ru	MVO	-	-
+rutracker	Интерстеллар / Interstellar (Кристофер Нолан / Christopher Nolan) [2014, США, Великобритания, фантастика, драма, HDRip] [IMAX Edition] DVO (Tantuki Production) + Original Eng	-	-	-	-	SD	ru	DVO	-	-
+rutracker	Во все тяжкие / Breaking Bad / Сезон: 4 / Серии: 1-13 из 13 (Адам Бернштейн, Мишель Максвелл МакЛарен, Винс Джиллигэн) [2011, США, Драма, криминал, триллер, BDRemux 1080p] MVO (LostFilm) + DVO (Кубик в Кубе) + MVO (FoxCrime) + Original	4	1-13	4	pack	FHD	ru	MVO	-	-
+rutracker	Во все тяжкие / Breaking bad / Сезон: 1 / Серии: 1-7 из 7 (Винс Гиллиган) [2008, США, Драма, криминал, триллер, HEVC, WEB-DL 2160p, 4k] MVO (LostFilm) + DVO (Кубик в Кубе) + MVO (FoxCrime) + Original + Sub (Eng)	1	1-7	1	pack	UHD	ru	MVO	-	-
+rutracker	Во все тяжкие / Breaking Bad / Сезон: 4 / Серии: 1-13 (13) (Винс Гиллиган, Адам Бернстайн) [2011, США, драма, криминал, BDRip 720p] MVO (LostFilm) + DVO (Кубик в Кубе) + Original + Sub (Rus, Eng)	4	1-13	4	pack	HD	ru	MVO	-	-
+rutracker	Во все тяжкие / Breaking Bad / Сезон: 3 / Серии: 1-13 из 13 (Адам Бернштейн, Мишель Максвелл МакЛарен, Винс Джиллигэн) [2010, США, Драма, криминал, триллер, BDRemux 1080p] MVO (LostFilm) + DVO (Кубик в Кубе) + Original	3	1-13	3	pack	FHD	ru	MVO	-	-
+rutracker	Во все тяжкие / Breaking Bad / Сезон: 2 / Серии: 1-13 из 13 (Винс Гиллиган) [2009, США, Драма, криминал, триллер, WEB-DL 2160p, 4k] MVO (LostFilm, FoxCrime) + DVO (Кубик в Кубе) + Original + Sub (Rus, Eng)	2	1-13	2	pack	UHD	ru	MVO	-	-
+nnmclub	Интерстеллар / Interstellar (2014) UHD BDRip [H.265/2160p] [4K, SDR, 10-bit] [IMAX]	-	-	-	-	UHD	ru	UNKNOWN	-	-
+nnmclub	Во все тяжкие / Breaking Bad (2013) HDTVRip [Сезон 5, серии 1-16(16)] [EN / EN Sub]	5	1-16	5	pack	UNKNOWN	-	UNKNOWN	-	-
+nnmclub	Быстрее света. Мечта о межзвездных полетах / Faster Than Light: the Dream of Interstellar Flight (2017) WEB-DL [H.265/2160p]	-	-	-	-	UHD	ru	UNKNOWN	-	-
+nnmclub	Во все тяжкие / Breaking Bad (2008-2013) BDRip [H.265/1080p-LQ] [10-bit] (сезон 1-5, серии 1-62 из 62) Selena International	-	1-62	1-5	pack	FHD	ru	UNKNOWN	-	-
+nnmclub	Быстрее света. Мечта о межзвездных полетах / Faster Than Light: the Dream of interstellar Flight (2017) IPTVRip [H.264]	-	-	-	-	UNKNOWN	ru	UNKNOWN	-	-
+nnmclub	Во все тяжкие / Breaking Bad (2008-2013) BDRemux [H.264/1080p] (сезон 1-5, серии 1-62 из 62)	-	1-62	1-5	pack	FHD	ru	UNKNOWN	-	-
+nnmclub	Во все тяжкие / Breaking Bad (2008-2013) BDRip [H.264/720p] (сезон 1-5, серии 1-62 из 62) Кубик в Кубе	-	1-62	1-5	pack	HD	ru	DVO	-	-
+nnmclub	Во все тяжкие / Breaking Bad (2008-2013) BDRip [H.264] (сезон 1-5, серии 1-62 из 62) (LostFilm)	-	1-62	1-5	pack	SD	ru	MVO	-	-
+nnmclub	Во все тяжкие / Breaking Bad (2008-2013) BDRip [H.264/1080p] (сезон 1-5, серии 1-62 из 62) Кубик в Кубе, LostFilm	-	1-62	1-5	pack	FHD	ru	MVO	-	-
+lostfilm	Во все тяжкие / Breaking Bad / 5 сезон 10 серия [2008, 1080p]	5	10	5	-	FHD	ru	UNKNOWN	-	-
+lostfilm	Во все тяжкие / Breaking Bad / 4 сезон 13 серия [2008, 1080p]	4	13	4	-	FHD	ru	UNKNOWN	-	-
+lostfilm	Во все тяжкие / Breaking Bad / 4 сезон 6 серия [2008, 1080p]	4	6	4	-	FHD	ru	UNKNOWN	-	-
+bitru	Интерстеллар / Interstellar (2015) BDRemux	-	-	-	-	UNKNOWN	ru	UNKNOWN	-	-
+bitru	Интерстеллар / Interstellar (2014) BDRip | SDR, 10-bit | IMAX	-	-	-	-	SD	ru	UNKNOWN	-	-
+bitru	Интерстеллар / Interstellar (2014) HDRip	-	-	-	-	SD	ru	UNKNOWN	-	-
+bitru	Во все тяжкие 5 сезон (1-16 из 16) / Breaking Bad (2013) WEB-DLRip | от Scarabey	5	-	5	pack	SD	ru	UNKNOWN	-	-
+bitru	Интерстеллар / Interstellar (2014) BDRip | AVC	-	-	-	-	SD	ru	UNKNOWN	-	-
+bitru	Во все тяжкие 1-5 сезон (1-62 из 62) / Breaking Bad (2008-2013) BDRip | AV1 SDR, 10-bit | hand made Upscale AI	-	-	1-5	pack	SD	ru	UNKNOWN	-	-
+megapeer	Во все тяжкие / Breaking Bad [1-5 сезон] (2008-2013) BDRip | D	-	-	1-5	pack	SD	ru	DUB	-	-
+megapeer	Интерстеллар / Interstellar (2014) BDRip 1080p | IMAX Edition | D, Р, A | Лицензия	-	-	-	-	FHD	ru	DUB	-	-
+megapeer	Во все тяжкие / Breaking Bad [1-5 сезоны: 1-62 серии из 62] (2008-2013) BDRemux 1080p | D, P, P2, A	-	1-62	1-5	pack	FHD	ru	DUB	-	-
+megapeer	Во все тяжкие / Breaking Bad [1-5 сезон] (2008-2013) BDRip 720p | Кубик в Кубе, LostFilm	-	-	1-5	pack	HD	ru	MVO	-	-
+korsars	Интерстеллар / Interstellar (2014) BDRemux 1080p | IMAX Edition | Чистый звук	-	-	-	-	FHD	ru	UNKNOWN	-	-
+korsars	Интерстеллар / Interstellar (2014) DVDScr [Звук с TS]	-	-	-	-	*	ru	UNKNOWN	cam	-
+korsars	Интерстеллар / Interstellar (2014) UHD BDRip 2160p | SDR | D, P, A | IMAX Edition	-	-	-	-	UHD	ru	DUB	-	-
+toloka	Інтерстеллар / Interstellar (2014) BDRip 4K 2160p IMAX HDR10 Dolby Vision P8 H.265 60FPS Ukr/Eng | Sub Ukr	-	-	-	-	UHD	-	UNKNOWN	-	-
+toloka	Пуститися берега (Сезон 1-5) / Breaking Bad (Season 1-5) (2008-2013) BDRip 1080p H.265 2xUkr/Eng | Sub Ukr/Eng	-	-	1-5	pack	FHD	-	UNKNOWN	-	-
+toloka	Інтерстеллар / Interstellar (2014) BDRip 1080p Ukr/Eng | Sub Eng [IMAX Edition]	-	-	-	-	FHD	-	UNKNOWN	-	-
+mazepa	Інтерстеллар / Interstellar (2014) BDRip 720p-mini | IMAX	-	-	-	-	HD	-	UNKNOWN	-	-
+mazepa	Інтерстеллар / Interstellar (2014) [2-Disc IMAX Edition] Blu-ray CEE Multi | Sub Multi	-	-	-	-	UNKNOWN	-	UNKNOWN	-	-
+mazepa	Пуститися берега (Сезон 1) / Breaking Bad (Season 1) (2008) BDRip Ukr/Eng	1	-	1	pack	SD	-	UNKNOWN	-	-
+knaben	Breaking.Bad.S03E07.720p.HDTV.X264-DIMENSION	3	7	3	-	HD	-	UNKNOWN	-	-
+knaben	Breaking.Bad.S03E02.720p.HDTV.x264-ORENJI	3	2	3	-	HD	-	UNKNOWN	-	-
+knaben	Breaking Bad S02E05 Breakage 2160p NF WEB-DL DDP5 1 H 265-XEBEC	2	5	2	-	UHD	-	UNKNOWN	-	-
+knaben	Breaking Bad S03E08 I See You 2160p NF WEB-DL DDP5 1 H 265-XEBEC ...	3	8	3	-	UHD	-	UNKNOWN	-	-
+knaben	Breaking Bad S04E09 Bug 2160p NF WEB-DL DDP5 1 H 265-XEBEC	4	9	4	-	UHD	-	UNKNOWN	-	-
+knaben	Interstellar.2014.HDCAM.XviD-SUMO	-	-	-	-	UNKNOWN	-	UNKNOWN	cam	-
+torrentio	Побег из Шоушенка / The Shawshank Redemption (1994) BDRip-HEVC 1080p от HEVC-CLUB | P A	-	-	-	-	FHD	ru	MVO	-	-
+torrentio	The.Shawshank.Redemption.1994.720p.BRrip.x265-SuperSaiyanGohan	-	-	-	-	HD	-	UNKNOWN	-	-
+torrentio	the.Shawshank.Redemption.1994.BD1080P.mp4	-	-	-	-	FHD	-	UNKNOWN	-	-
+torrentio	The.Shawshank.Redemption.1994.4K.HEVC.10bit.HDR.HYBRID.DTS.5.1.16bit~COD3D	-	-	-	-	UHD	-	UNKNOWN	-	-
+torrentio	The.Shawshank.Redemption.1994.REMASTERED.1080p.BluRay.x264-CiNEPHiLiA	-	-	-	-	FHD	-	UNKNOWN	-	-
+torrentio	The.Shawshank.Redemption.1994.SWESUB.AC3.720p.BRRip.XviD- Wookie	-	-	-	-	HD	-	UNKNOWN	-	-
+torrentio	Побег из Шоушенка / The Shawshank Redemption [1994 BDRip 720p]	-	-	-	-	HD	ru	UNKNOWN	-	-
+torrentio	Побег из Шоушенка / The Shawshank Redemption [1994 Blu-ray disc (custom) 1080p] 4x MVO (LDV Videogram Союз Видео Киномания) + 2x AVO (Горчаков Живов) + Ukr + Original Eng + Sub Rus Eng	-	-	-	-	FHD	ru	MVO	-	-
+torrentio	Prison-Medical Drama Movies Collection (1080p.AV1.OPUS encoded.muxed by VerbaL) (2026) [30 Movies]	-	-	-	-	FHD	-	UNKNOWN	-	-
+torrentio	The Shawshank Redemption (1994) MULTi VFF 2160p 10bit 4KLight HDR BluRay AC3 5.1 x265-QTZ	-	-	-	-	UHD	-	UNKNOWN	-	-
+torrentio	sueños de fuga.m720p.Blueray.dual lat.ing.RUEDAS	-	-	-	-	HD	-	UNKNOWN	-	-
+torrentio	The.Shawshank.Redemption.480p.BRRip.x264-RippeR	-	-	-	-	SD	-	UNKNOWN	-	-
+torrentio	The Shawshank Redemption (1994)(NL ENGsubs)(DD 5.1)(1337X) TBS B-SAM	-	-	-	-	UNKNOWN	-	UNKNOWN	-	-
+torrentio	Побег из Шоушенка / The Shawshank Redemption (1994) BDRip 1080p от FreeHD	-	-	-	-	FHD	ru	UNKNOWN	-	-
+torrentio	The Shawshank Redemption - Le ali della libertà (1994) RM4K + EXTRAS (1080p BluRay x265 HEVC 10bit ITA AC3 ENGAAC SUB ITA ENG) - GEGE [9.3 GB]	-	-	-	-	FHD	-	UNKNOWN	-	-
+torrentio	The Shawshank Redemption (1994) Featurettes (2160p BluRay AI x265 HEVC 10bit DTS 5.1 Joy) [UTR]	-	-	-	-	UHD	-	UNKNOWN	-	-
+torrentio	Breaking Bad Season 1 2 & 3 DVD Boxset + Extras (Minisodes etc	-	-	1-3	pack	SD	-	UNKNOWN	-	-
+torrentio	Breaking Bad (1080p)	-	-	-	-	FHD	-	UNKNOWN	-	-
+torrentio	Breaking Bad - Season 1 to 5 - Mp4 1080p	-	-	1-5	pack	FHD	-	UNKNOWN	-	-
+torrentio	Breaking Bad Season 1 S01 720p GER BDRip HEVC x265	1	-	1	pack	HD	-	UNKNOWN	-	-
+torrentio	Breaking Bad S01 - S05 COMPLETE 1080p BluRay REMUX AVC DTS-HD MA 5.1 - FraMeSToR	-	-	1-5	pack	FHD	-	UNKNOWN	-	-
+torrentio	Breaking.Bad.S01.1080p.3D.FULL-SBS.HEVC.SBS-SUB.ENG-HUN.iFA-AI3D	1	-	1	pack	FHD	-	UNKNOWN	-	-
+torrentio	Breaking Bad (2008) Season 1-5 S01-S05 (1080p BluRay x265 HEVC 10bit AAC 5 1 Silence) [QxR]	-	-	1-5	pack	FHD	-	UNKNOWN	-	-
+torrentio	Во все тяжкие / Breaking Bad [01x01-04 из 07] (2008) WEB-DL 1080p | Гоблин	1	1-4	1	pack	FHD	ru	AVO	-	-
+torrentio	Breaking Bad (2008) S01 (2160p AMZN WEB-DL H265 SDR DDP 5.1 English - HONE)	1	-	1	pack	UHD	-	UNKNOWN	-	-
+torrentio	Breaking Bad S01-S05 Complete BluRay 720p English AAC 5.1 x264 ESub - mkvCinemas [Telly]	-	-	1-5	pack	HD	-	UNKNOWN	-	-
+torrentio	Breaking Bad S01E01-S05E13 Turkish Sub 480p - LS	-	*	1-5	pack	SD	-	UNKNOWN	-	-
+torrentio	Во все тяжкие / Breaking bad / Сезон: 1 / Серии: 1-7 из 7 [2008 HEVC WEB-DL 2160p 4k] MVO (LostFilm) + DVO (Кубик в Кубе) + MVO (FoxCrime) + Original + Sub (Eng)	1	1-7	1	pack	UHD	ru	MVO	-	-
+torrentio	Breaking Bad S01E01 Pilot 2160p NF WEB-DL DDP5 1 H 265-XEBEC	1	1	1	-	UHD	-	UNKNOWN	-	-
+torrentio	Во все тяжкие / Breaking Bad / Сезон: 1 / Серии: 1-7 из 7 [2008 WEB-DL 2160p 4k] MVO (LostFilm FoxCrime) + DVO (Кубик в Кубе) + Original	1	1-7	1	pack	UHD	ru	MVO	-	-
+torrentio	Breaking Bad Season 1 720p	1	-	1	pack	HD	-	UNKNOWN	-	-
+torrentio	Breaking Bad Saison 1 FRENCH	-	-	-	-	UNKNOWN	-	UNKNOWN	-	-
+torrentio	Breaking Bad S01 Subtitled PT (BR) 720p	1	-	1	pack	HD	-	UNKNOWN	-	-
+torrentio	Breaking Bad Season 1 2 3 Complete: X264: MKV By RiddlerA	-	-	1-3	pack	UNKNOWN	-	UNKNOWN	-	-
+torrentio	Breaking.Bad.COMPLETE.S01.SWESUB.HDTV.XviD-ANON123	1	-	1	pack	UNKNOWN	-	UNKNOWN	-	-
+torrentio	Breaking Bad S01E01 Pilot 2160p NF WEBRip AAC 5 1 X265 HEVC BISHU MP4	1	1	1	-	UHD	-	UNKNOWN	-	-
+torrentio	Breaking Bad Complete Series (1-5) MP4	-	-	-	pack	UNKNOWN	-	UNKNOWN	-	-
+torrentio	Breaking Bad (Integrale) FRENCH HDTV	-	-	-	-	UNKNOWN	-	UNKNOWN	-	-
+torrentio	Breaking Bad Season 1 S01 720p BluRay AC3-5.1 HEVC X265-LGC	1	-	1	pack	HD	-	UNKNOWN	-	-
+torrentio	Breaking Bad Season 1 Complete	1	-	1	pack	UNKNOWN	-	UNKNOWN	-	-
+peerflix	Inception.2010.1080p.BluRay.REMUX.VC-1.DTS-HD.MA.5.1-FGT	-	-	-	-	FHD	-	UNKNOWN	-	-
+peerflix	Inception.2010.2160p.UHD.BDRemux.DTS-HD.MA.5.1.HYBRID.DoVi.P8.by.DVT.mkv	-	-	-	-	UHD	-	UNKNOWN	-	-
+peerflix	inception-2010-blu-ray-1080p	-	-	-	-	FHD	-	UNKNOWN	-	-
+peerflix	Inception.2010.UHDVCRip.2160p.HDr.x265.mkv	-	-	-	-	UHD	-	UNKNOWN	-	-
+peerflix	Inception (2010) 1080p 10bit Bluray x265 HEVC [Org DD 5.1 Hindi + DD 5.1 English] ESubs ~ Jitu	-	-	-	-	FHD	-	UNKNOWN	-	-
+peerflix	Inception.2009.DVD.AC3.XviD.V.O.Sub.Spanish.[www.EstrenoSub.com]	-	-	-	-	SD	-	UNKNOWN	-	-
+peerflix	Breaking.Bad.S01.1080p.10Bit.BluRay.English.DDP5.1.x265.HEVC-IONICBOY	1	-	1	pack	FHD	-	UNKNOWN	-	-
+peerflix	Breaking Bad (2008) Season 1 S01 + Extras (1080p BluRay x265 HEVC 10bit AAC 5.1 Silence)	1	-	1	pack	FHD	-	UNKNOWN	-	-
+peerflix	Breaking Bad S01 REMUX FullHD 1080p AVC	1	-	1	pack	FHD	-	UNKNOWN	-	-
+torrentsdb	Breaking Bad - Complete Season 1 2 3 4 5 Extras - BluRay 1080p	-	-	1-5	pack	FHD	-	UNKNOWN	-	-
+torrentsdb	绝命毒师 第一季	-	-	-	-	UNKNOWN	-	UNKNOWN	-	-
+torrentsdb	Inception 2010 Bluray 2160p AV1 HDR10 EN/FR/DE/ITA/ES AC3 5.1-UH ...	-	-	-	-	UHD	-	UNKNOWN	-	-
+torrentsdb	Pocatek / Inception (2010)(CZ) HD = CSFD 89%	-	-	-	-	UNKNOWN	-	UNKNOWN	-	-
+torrentsdb	Inception 2010 Hybrid 1080p UHD BluRay DD+5.1 DV HDR x265-HiDt	-	-	-	-	FHD	-	UNKNOWN	-	-
+apibay	Inception - Directors Cut 2010 Eng Ita Multi-Subs 4K 1080p	-	-	-	-	FHD	-	UNKNOWN	-	-
+apibay	Inception.2010.BRRiP_5.1_720p.x264~PlutO~	-	-	-	-	HD	-	UNKNOWN	-	-
+apibay	Inception.Making.of.2010.BluRay.720p.AC3.x264- HD-bits.ro	-	-	-	-	HD	-	UNKNOWN	-	-
+apibay	Inception - Christopher Nolan 2010 Eng Ita Multi-Subs 4K 720p [H	-	-	-	-	HD	-	UNKNOWN	-	-
+apibay	Inception 2010 720p BRRip x264 MP4 Multisubs AAC-CC	-	-	-	-	HD	-	UNKNOWN	-	-
+apibay	Inception.2010.1080p.BluRay.10bit.HEVC.6CH.MkvCage [GoodFilms]	-	-	-	-	FHD	-	UNKNOWN	-	-
+knaben	Inception (2010) 720p - mkv - 1.0GB -YIFY	-	-	-	-	HD	-	UNKNOWN	-	-
+ultradox	Межзвездные войны (2016) (ПМ) [DVDRip]	-	-	-	-	SD	ru	MVO	-	-
+torrentio	The Shawshank Redemption (1994) Telugu Dubbed 720p By Sarru3494.mkv	-	-	-	-	HD	-	UNKNOWN	-	-
+torrentio	Breaking Bad (Complete Show) - VO + Sub esp	-	-	-	pack	UNKNOWN	-	UNKNOWN	-	-
+torrentio	The.Shawshank.Redemption.1994.2160p.UHD.Blu-Ray.DV.HEVC.HDR.DTS-HD.MA.5.1.DTS.XLL.5.1x265-E	-	-	-	-	UHD	-	UNKNOWN	-	-
+peerflix	Inception.2010.PL.480p.BDRip.x264.AC3-MiNS.mkv.ts	-	-	-	-	SD	-	UNKNOWN	-	-
+torrentio	Breaking.Bad.S01-S02-S03-S04-S05.1080p.BluRay.10bit.HEVC-MkvCage	-	-	1-5	pack	FHD	-	UNKNOWN	-	-
+torrentio	Breaking Bad Season 1 Complete 1920 x 1080 x264 Phun Psyz	1	-	1	pack	FHD	-	UNKNOWN	-	-
+torrentio	Во все тяжкие / Breaking Bad [S01-05] (2008-2013) BDRemux 1080p | D P P2 A	-	-	1-5	pack	FHD	ru	DUB	-	-
+torrentio	Во все тяжкие / Breaking Bad [S01-05] (2008-2013) BDRip 1080p | P P2 A | LostFilm Кубик в Кубе Пучков aka Гоблин	-	-	1-5	pack	FHD	ru	MVO	-	-
+torrentio	Shawshank Redemption (1994) BDRip 720p [Rus/Eng]	-	-	-	-	HD	ru	UNKNOWN	-	-
+knaben	Interstellar 4k Ultra HD - Sci-Fi 2014 Eng Rus Multi Subs 1080p [Hevc10bit-mp4] HDR	-	-	-	-	FHD	*	UNKNOWN	-	-
+kinozal	Интерстеллар / Interstellar (IMAX Edition) / 2014 / ДБ, ПО (Омикрон), АП (Есарев), СТ / BDRip (720p)	-	-	-	-	HD	ru	DUB	-	-
+kinozal	Интерстеллар / Interstellar (IMAX Edition) / 2014 / АП (Есарев) / BDRip (AVC)	-	-	-	-	SD	ru	AVO	-	-
+kinozal	Во все тяжкие (5 сезон: 1-16 серии из 16) / Breaking Bad / 2012-2013 / СТ / HDTVRip	5	1-16	5	pack	*	-	UNKNOWN	-	-
+rutor	Интерстеллар / Interstellar (2014) BDRip от ExKinoRay | IMAX Edition | А	-	-	-	-	SD	ru	AVO	-	-
+nnmclub	Во все тяжкие / Breaking Bad (Сезон 5 полный (16 серий)) [2013] WEB-DLRip 400p (Amedia)	5	*	5	pack	SD	ru	MVO	-	-
+nnmclub	Во все тяжкие (полный 3 сезон, 13 серий) / Breaking Bad (2010) DVDRip [LostFilm]	3	*	3	pack	SD	ru	MVO	-	-
+torrentio	Во все тяжкие / Breaking Bad [01x02 из 07] (2008) WEB-DL 1080p | Гоблин	1	2	1	-	FHD	ru	AVO	-	-
+torrentio	Breaking Bad COMPLETE S01-S05 2160p WEB-DL Rus Ukr Eng DTS-HD MA5.1 x264-TrollUHD [RiCK]	-	-	1-5	pack	UHD	ru	UNKNOWN	-	-
+rutor	Интерстеллар / Interstellar (2014) UHD BDRip-HEVC 1080p от RIPS CLUB | HDR | D | IMAX	-	-	-	-	FHD	ru	DUB	-	-
+torrentio	Во все тяжкие / Вразнос / Breaking Bad / Сезон: 1-5 / Серии: 1-62 из 62 [2008-2013 BDRip 720p] AVO (Дмитрий «Goblin» Пучков) + Original + Sub (Eng)	-	1-62	1-5	pack	HD	ru	AVO	-	-
+rutor	Наука Интерстеллар / The Science of Interstellar (2014) BDRip 720p от NNNB | L1	-	-	-	-	HD	ru	AVO	-	-
+rutor	Быстрее света: Мечта о межзвёздных полётах / Faster Than Light: the Dream of interstellar Flight (2017) DVB | P1	-	-	-	-	SD	ru	AVO	-	-
+knaben	Interstellar.2014.Eng.Fre.Ger.Ita.Por.Spa.Cze.Pol.Rus.Jpn.2160p.BluRay.Hybrid.Re	-	-	-	-	UHD	ru	UNKNOWN	-	-
+torrentio	Во все тяжкие / Breaking Bad / Сезон: 1 / Серии: 1-7 из 7 [2008 WEB-DL 2160p 4k] MVO (LostFilm FoxCrime) + Ukr (Inter) + DVO (Кубик в Кубе) + VO (Foxlight) + AVO (Сербин) + Original	1	1-7	1	pack	UHD	ru	MVO	-	-
+torrentio	Побег из Шоушенка / The Shawshank Redemption [1994 UHD BDRemux 2160p HDR10 Dolby Vision] [Hybrid] 2x Dub + 6x MVO + 4x DVO + 9x AVO + Original (Eng) + Sub (Rus Eng)	-	-	-	-	UHD	ru	DUB	-	-
+torrentio	The Shawshank Redemption 1994 REPACK UHD BluRay 1080p DDP 5 1 DoVi HDR10 x265-SM737	-	-	-	-	FHD	-	UNKNOWN	-	-
+torrentio	Побег из Шоушенка / The Shawshank Redemption (1994) BDRip720p от FreeHD	-	-	-	-	HD	ru	UNKNOWN	-	-
+peerflix	Breaking.Bad_BDRip 1080p(Rus.Eng)	-	-	-	-	FHD	ru	UNKNOWN	-	-
+torrentio	Побег из Шоушенка / The Shawshank Redemption [1994 DVDRip] (озвучка ТВ Центр)	-	-	-	-	SD	ru	UNKNOWN	-	-
+rutor	Во все тяжкие / Breaking Bad [S03] (2010) WEB-DLRip от Кубик в Кубе	3	-	3	pack	SD	ru	DVO	-	-
+rutor	Во все тяжкие / Breaking Bad [S01] (2008) WEB-DL 1080p | Гоблин	1	-	1	pack	FHD	ru	AVO	-	-
+knaben	Interstellar.2014.HDCAM.XviD-AC3-STINKBOMB	-	-	-	-	UNKNOWN	-	UNKNOWN	cam	-
+knaben	Breaking.Bad.S02E03.720p.HDTV.x264-0TV	2	3	2	-	HD	-	UNKNOWN	-	-
+torrentio	Breaking Bad Saison 1 FRENCH - VOSTFR HDlight 1080p HDTV	-	-	-	-	FHD	-	UNKNOWN	-	-
+# Added by the re-tester of the W1B1 fix (B1-B12): names CONSTRUCTED in the trackers' formats (source "made") to probe
+# the fixer's doubts: an "Eng"/"En" word in a Russian release, "По" as a title word, numbers after "Season N".
+made	Вторая жизнь Уве / En man som heter Ove (2015) BDRip 720p | iTunes	-	-	-	-	HD	ru	DUB	-	-
+made	Матрица / The Matrix (1999) BDRip 1080p [Eng]	-	-	-	-	FHD	-	UNKNOWN	-	-
+made	Матрица / The Matrix (1999) BDRip 1080p | Rus, Eng	-	-	-	-	FHD	ru	UNKNOWN	-	-
+made	Дюна / Dune (2021) BDRemux 1080p | D, Sub Rus, Eng	-	-	-	-	FHD	ru	DUB	-	-
+made	Дюна / Dune (2021) WEB-DL 1080p | Дубляж | Eng	-	-	-	-	FHD	ru	DUB	-	-
+made	Дюна: Часть вторая / Dune: Part Two (2024) WEB-DL 1080p | D | Original Eng	-	-	-	-	FHD	ru	DUB	-	-
+made	Тед Лассо / Ted Lasso [S01] (2020) WEB-DL 1080p | Eng + Rus Sub	1	-	1	pack	FHD	-	UNKNOWN	-	-
+made	Начало / Inception (Кристофер Нолан / Christopher Nolan) [2010, США, фантастика, BDRip 1080p] Dub + AVO (Гаврилов) + Original Eng + Sub (Rus, Eng)	-	-	-	-	FHD	ru	DUB	-	-
+made	Одни из нас / The Last of Us / Сезон: 1 / Серии: 1-9 из 9 [2023, WEB-DL 1080p] Original Eng + Sub (Rus, Eng)	1	1-9	1	pack	FHD	-	UNKNOWN	-	-
+made	Одни из нас / The Last of Us [S01] (2023) WEB-DL 1080p | Eng, Rus	1	-	1	pack	FHD	ru	UNKNOWN	-	-
+made	Одни из нас / The Last of Us [S01] (2023) WEB-DL 1080p | En, Ru	1	-	1	pack	FHD	ru	UNKNOWN	-	-
+made	Movie.2020.1080p.BluRay.Rus.Eng.mkv	-	-	-	-	FHD	ru	UNKNOWN	-	-
+made	Бойцовский клуб / Fight Club (1999) BDRip 1080p | P, A, Eng	-	-	-	-	FHD	ru	MVO	-	-
+made	Вторая жизнь Уве / En man som heter Ove (2015) BDRip 720p | Лицензия	-	-	-	-	HD	ru	*	-	-
+made	Королевский роман / En kongelig affære (2012) BDRip 1080p	-	-	-	-	FHD	ru	UNKNOWN	-	-
+made	Матрица / The Matrix (1999) BDRip 1080p | Лицензия, Eng	-	-	-	-	FHD	ru	*	-	-
+made	По соображениям совести / Hacksaw Ridge / 2016 / ДБ / BDRip (1080p)	-	-	-	-	FHD	ru	DUB	-	-
+made	Ворон / The Raven / 2012 / ДБ, ПО (Иванов), СТ / BDRip	-	-	-	-	SD	ru	DUB	-	-
+made	Ворон / The Raven / 2012 / ПО / BDRip	-	-	-	-	SD	ru	AVO	-	-
+made	Эдгар Аллан По / Edgar Allan Poe (2012) HDTVRip | Original	-	-	-	-	*	-	UNKNOWN	-	-
+made	Телепузики: Тинки-Винки, Дипси, Ляля, По / Teletubbies (1997) WEB-DL 1080p	-	-	-	-	FHD	ru	UNKNOWN	-	-
+made	Телепузики: Тинки-Винки, Дипси, Ляля, По / Teletubbies (1997) WEB-DL 1080p | Original	-	-	-	-	FHD	-	UNKNOWN	-	-
+made	Show Season 3 10bit x265 1080p	3	-	3	pack	FHD	-	UNKNOWN	-	-
+made	Show Season 1 1080p WEB-DL	1	-	1	pack	FHD	-	UNKNOWN	-	-
+made	Show Season 2 720p WEB-DL	2	-	2	pack	HD	-	UNKNOWN	-	-
+made	Show Season 1 5.1 AAC	1	-	1	pack	UNKNOWN	-	UNKNOWN	-	-
+made	Show Season 3 2019 720p	3	-	3	pack	HD	-	UNKNOWN	-	-
+made	Show Seasons 1 to 8 Complete 1080p	-	-	1-8	pack	FHD	-	UNKNOWN	-	-
+made	Show.Season.2.1080p.10.bit.x265	2	-	2	pack	FHD	-	UNKNOWN	-	-
+made	Stranger.Things.Season.4.Volume.2.1080p	4	-	4	pack	FHD	-	UNKNOWN	-	-
+made	Show Season 3 10 bit x265 1080p	3	-	3	pack	FHD	-	UNKNOWN	-	-
+made	Show Season 2 12 Episodes 720p	2	-	2	pack	HD	-	UNKNOWN	-	-
+made	Show Season 3, 10 episodes 1080p	3	-	3	pack	FHD	-	UNKNOWN	-	-
+made	Doctor Who Season 2 - 05 - Rise of the Cybermen	2	5	2	-	UNKNOWN	-	UNKNOWN	-	-
+made	Интерстеллар / Interstellar (2014) UHD BDRemux 2160p | 4K | HDR | D, P, A	-	-	-	-	UHD	ru	DUB	-	-
+made	The.Shawshank.Redemption.1994.UHD.BDRip.1080p.DTS.5.1x265.mkv.ts	-	-	-	-	FHD	-	UNKNOWN	-	-
+made	Оппенгеймер / Oppenheimer (2023) WEB-DL 1080p | Звук с TS	-	-	-	-	FHD	ru	UNKNOWN	cam	-
+made	Слово пацана. Кровь на асфальте [S01] (2023) WEB-DL 1080p	1	-	1	pack	FHD	ru	UNKNOWN	-	-
+made	Триггер / Сезон: 3 / Серии: 1-16 из 16 [2025, WEB-DL 1080p]	3	1-16	3	pack	FHD	ru	UNKNOWN	-	-
+made	Рик и Морти / Rick and Morty [07x01-10 из 10] (2023) WEB-DL 1080p | Сыендук	7	1-10	7	pack	FHD	ru	AVO	-	-
+made	Пацаны / The Boys [S04] (2024) WEB-DL 1080p | HDRezka Studio	4	-	4	pack	FHD	ru	MVO	-	-
+made	Пацаны / The Boys (4 сезон: 8 серий из 8) / 2024 / ДБ (Red Head Sound), ПМ (HDRezka) / WEB-DL (1080p)	4	-	4	pack	FHD	ru	DUB	-	-
+made	The.Boys.S04E03.1080p.rus.LostFilm.TV.mkv	4	3	4	-	FHD	ru	MVO	-	-
+made	The.Boys.S04E01.2160p.AMZN.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265-FLUX	4	1	4	-	UHD	-	UNKNOWN	-	-
+made	Ukr.Dub.The.Boys.S04E01.1080p	4	1	4	-	FHD	-	UNKNOWN	-	-
+made	Хлопці / The Boys (Сезон 4) (2024) WEB-DL 1080p Ukr/Eng | Sub Ukr/Eng	4	-	4	pack	FHD	-	UNKNOWN	-	-
+made	Дедпул и Росомаха / Deadpool & Wolverine (2024) WEB-DL 1080p | D | Ukr	-	-	-	-	FHD	ru	DUB	-	-
+made	Deadpool.and.Wolverine.2024.1080p.WEB-DL.Rus.Ukr.Eng.mkv	-	-	-	-	FHD	ru	UNKNOWN	-	-
+made	Игра престолов / Game of Thrones [S01-S08] (2011-2019) BDRip 1080p | LostFilm	-	-	1-8	pack	FHD	ru	MVO	-	-
+made	Game of Thrones S01E01-S08E06 1080p BluRay	-	-	1-8	pack	FHD	-	UNKNOWN	-	-
+made	Сёгун / Shōgun (1 сезон: 10 серий из 10) / 2024 / ПМ (NewStudio) / WEB-DL (720p)	1	-	1	pack	HD	ru	MVO	-	-
+made	Dune.Part.Two.2024.1080p.WEB-DL.Hindi.Dubbed.x264	-	-	-	-	FHD	-	UNKNOWN	-	-
+made	Dune.Part.Two.2024.MULTi.VF2.1080p.WEB.H264	-	-	-	-	FHD	-	UNKNOWN	-	-
+made	Dune.2021.BD1080P.x264.Rus	-	-	-	-	FHD	ru	UNKNOWN	-	-
+made	Dune (2021) [1920x804] BDRip	-	-	-	-	FHD	-	UNKNOWN	-	-
+made	Бегущий по лезвию 2049 / Blade Runner 2049 (2017) BDRip 1080p | D	-	-	-	-	FHD	ru	DUB	-	-
+made	Мандалорец / The Mandalorian [S03] (2023) WEB-DL 1080p | O	3	-	3	pack	FHD	-	UNKNOWN	-	-
+made	Мандалорец / The Mandalorian [S03] (2023) WEB-DL 1080p | Д Р А	3	-	3	pack	FHD	ru	DUB	-	-
+made	Мандалорец / The Mandalorian [S03] (2023) WEB-DL 1080p | P2 A	3	-	3	pack	FHD	ru	DVO	-	-
+made	Очень странные дела / Stranger Things (4 сезон: 1-9 серии из 9) / 2022 / СТ / WEB-DL (1080p)	4	1-9	4	pack	FHD	-	UNKNOWN	-	-
+made	Очень странные дела / Stranger Things (4 сезон: 1-9 серии из 9) / 2022 / ПО (den904) / WEB-DL (1080p)	4	1-9	4	pack	FHD	ru	AVO	-	-
+made	Сериал (2 сезон: 5 серия из 12) / 2024 / ПМ / WEB-DL (1080p)	2	5	2	-	FHD	ru	MVO	-	-
+made	Сериал (2 сезон: 21 серия из 22) / 2024 / ПМ / WEB-DL (1080p)	2	21	2	-	FHD	ru	MVO	-	-
+made	Сериал (2 сезон: 1-5 серии из 12) / 2024 / ПМ / WEB-DL (1080p)	2	1-5	2	pack	FHD	ru	MVO	-	-
+made	Лицензия на убийство / Licence to Kill (1989) BDRip 1080p | Original Eng	-	-	-	-	FHD	-	UNKNOWN	-	-
+made	Лицензия на убийство / Licence to Kill (1989) BDRip 1080p | Sub	-	-	-	-	FHD	-	UNKNOWN	-	-
+made	Лицензия на убийство / Licence to Kill (1989) BDRip 1080p | A	-	-	-	-	FHD	ru	AVO	-	-
+made	Show Season 3 10-bit x265 1080p	3	-	3	pack	FHD	-	UNKNOWN	-	-
+made	Doctor Who Season 2 - 10 - Love and Monsters	2	10	2	-	UNKNOWN	-	UNKNOWN	-	-
+made	Show Season 1-2 Episodes 1-24 1080p	-	1-24	1,2	pack	FHD	-	UNKNOWN	-	-
