@@ -57,8 +57,8 @@ project (e.g. `gradle/versioning.gradle.kts`), then in the app module:
 
 ```kotlin
 apply(from = rootProject.file("gradle/versioning.gradle.kts"))
-val tagVersionName: String by extra
-val tagVersionCode: Int by extra
+val tagVersionName = extra["tagVersionName"] as String
+val tagVersionCode = extra["tagVersionCode"] as Int
 
 android {
     defaultConfig {

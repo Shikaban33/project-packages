@@ -8,8 +8,8 @@
 // Use, in a module's build.gradle.kts (copy this file into the project, e.g.
 // gradle/versioning.gradle.kts):
 //   apply(from = rootProject.file("gradle/versioning.gradle.kts"))
-//   val tagVersionName: String by extra
-//   val tagVersionCode: Int by extra
+//   val tagVersionName = extra["tagVersionName"] as String
+//   val tagVersionCode = extra["tagVersionCode"] as Int
 //   android { defaultConfig { versionName = tagVersionName; versionCode = tagVersionCode } }
 //
 // Gradle properties (gradle.properties or -P):
