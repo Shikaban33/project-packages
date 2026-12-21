@@ -3,8 +3,7 @@
 Picks which torrent release to play. Plain Kotlin/JVM (no Android), so any Android or JVM app can use it
 and all of it is covered by JVM unit tests. Maven: `io.github.shikaban33:release-picker`.
 
-Moved out of Trixx (`app/src/main/java/com/trixx/data/Release.kt`, `Safety.kt`, `player/DeviceCodecs.kt`,
-`torrent/WatchProbe.kt`). Trixx adapts it to its own types in `data/Release.kt`.
+An app maps its own search results to `ReleaseCandidate` and its settings to `PickPrefs` with a thin adapter.
 
 ## What's in it
 
@@ -32,7 +31,7 @@ val watch = pickWatchCandidates(ranked, prefs, season = 1, episode = 5, caps = d
 val toPlay = watch.firstOrNull()?.item
 ```
 
-- `ReleaseCandidate.languageMatch` / `audioRank`: the app's audio-language check (Trixx: Russian audio and
+- `ReleaseCandidate.languageMatch` / `audioRank`: the app's audio-language check (e.g. Russian audio and
   its voiceover kind). Leave the defaults when the language doesn't matter; `PickPrefs.languageOnly`
   drops candidates without a match.
 - An app with its own naming (e.g. anime) passes `parser = ReleaseParser { name -> ... }` to the functions

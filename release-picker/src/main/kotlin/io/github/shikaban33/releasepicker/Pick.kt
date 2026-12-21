@@ -24,7 +24,7 @@ data class ReleaseCandidate<out T>(
     val trusted: Boolean = false,
     /** The file inside the torrent this release points at, if known: fills in what the name lacks. */
     val fileName: String = "",
-    /** Has the audio language the app wants (Trixx: Russian). Leave true when the app doesn't care. */
+    /** Has the audio language the app wants (e.g. Russian). Leave true when the app doesn't care. */
     val languageMatch: Boolean = true,
     /** How good that audio is (higher first, e.g. dubbing over a single voice); only counts with [languageMatch]. */
     val audioRank: Int = 0,

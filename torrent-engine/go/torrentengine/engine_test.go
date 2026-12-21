@@ -465,7 +465,7 @@ func TestOpenTwiceSharesTheTorrent(t *testing.T) {
 }
 
 // A magnet first, its .torrent a moment later (the desktop app opens at once
-// and fetches Nyaa's .torrent meanwhile): the second open installs the
+// and fetches the .torrent meanwhile): the second open installs the
 // metadata on the torrent already running, like a first open with the .torrent.
 func TestSecondOpenAddsMetadata(t *testing.T) {
 	s := newSwarm(t)
