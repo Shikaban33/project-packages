@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -585,6 +586,9 @@ type Reader struct {
 	r    torrent.Reader
 	rgen int
 	pos  int64
+	// The last seek, until its first bytes arrive (for the perf log); guarded by io
+	seekAt  time.Time
+	seekPos int64
 }
 
 // NewReader opens a reader on a file. It fetches nothing until the first read.
@@ -685,9 +689,16 @@ func (r *Reader) ReadAt(pos int64, buf []byte, max int, timeoutMs int) (n int, e
 			return 0, err
 		}
 		r.pos = pos
+		r.seekAt, r.seekPos = time.Now(), pos
+		// After the Seek: the library has moved the reader's priorities there
+		go r.t.logSeek(tt, r.index, r.file, pos)
 	}
 	n, err = r.r.ReadContext(ctx, buf[:max])
 	if n > 0 {
+		if !r.seekAt.IsZero() {
+			log.Printf("torrentengine: perf seek-data file=%d pos=%d after_ms=%d", r.index, r.seekPos, time.Since(r.seekAt).Milliseconds())
+			r.seekAt = time.Time{}
+		}
 		r.pos += int64(n)
 		r.t.markData()
 		return n, nil
@@ -710,6 +721,53 @@ func (r *Reader) ReadAt(pos int64, buf []byte, max int, timeoutMs int) (n int, e
 		}
 	}
 	return 0, nil
+}
+
+// logSeek writes one perf line (logcat tag GoLog) about a reader's seek: the
+// piece under the new position, its priority and whether it is here, how many
+// connected peers have it, and what it competes with: the pieces not yet here
+// at reader priority (now/next and readahead, every reader and urgent preload
+// counted) and the bytes urgent preloads of the same file still want.
+func (t *Torrent) logSeek(tt *torrent.Torrent, index int, f fileEnt, pos int64) {
+	defer recoverTo(t.c, nil)
+	info := tt.Info()
+	if info == nil || info.PieceLength <= 0 {
+		return
+	}
+	piece := int((f.offset + pos) / info.PieceLength)
+	if piece < 0 || piece >= tt.NumPieces() {
+		return
+	}
+	ps := tt.PieceState(piece)
+	conns := tt.PeerConns()
+	have := 0
+	for _, pc := range conns {
+		if pc.PeerPieces().Contains(uint32(piece)) {
+			have++
+		}
+	}
+	var now, ahead int
+	for _, run := range tt.PieceStateRuns() {
+		if run.Complete {
+			continue
+		}
+		switch {
+		case run.Priority >= torrent.PiecePriorityNext:
+			now += run.Length
+		case run.Priority == torrent.PiecePriorityReadahead:
+			ahead += run.Length
+		}
+	}
+	var preloadLeft int64
+	t.mu.Lock()
+	for p := range t.preloads {
+		if !p.background && p.index == index {
+			preloadLeft += p.TotalBytes() - p.DoneBytes()
+		}
+	}
+	t.mu.Unlock()
+	log.Printf("torrentengine: perf seek file=%d pos=%d piece=%d/%d priority=%d complete=%t partial=%t peers_with_piece=%d/%d wanted_now=%d wanted_readahead=%d urgent_preload_left=%d",
+		index, pos, piece, tt.NumPieces(), ps.Priority, ps.Complete, ps.Partial, have, len(conns), now, ahead, preloadLeft)
 }
 
 // Close stops the reader; its priorities are dropped.
@@ -743,6 +801,7 @@ type Preload struct {
 	background bool
 	cancel     context.CancelFunc
 	cancelled  atomic.Bool
+	began      time.Time
 }
 
 // Preload fetches the first headBytes and the last tailBytes of a file, and
@@ -760,7 +819,7 @@ func (t *Torrent) Preload(fileIndex int, headBytes, tailBytes, resumeAt, resumeB
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	p = &Preload{
-		t: t, index: fileIndex, file: f, background: background, cancel: cancel,
+		t: t, index: fileIndex, file: f, background: background, cancel: cancel, began: time.Now(),
 		ranges: startRanges(f.length, headBytes, tailBytes, resumeAt, resumeBytes),
 	}
 	p.progress = make([]atomic.Int64, len(p.ranges))
@@ -818,9 +877,15 @@ func (p *Preload) run(ctx context.Context, i int) {
 			var n int
 			n, err = r.Read(buf[:want])
 			if n > 0 {
+				if done == 0 {
+					p.logRange(i, "first-data")
+				}
 				done += int64(n)
 				p.progress[i].Store(done)
 				p.t.markData()
+				if done >= rng.Length {
+					p.logRange(i, "done")
+				}
 			}
 		}
 		r.Close()
@@ -833,6 +898,14 @@ func (p *Preload) run(ctx context.Context, i int) {
 			}
 		}
 	}
+}
+
+// logRange writes one perf line (logcat tag GoLog) for range i of an urgent
+// preload: its first bytes or its end arrived, ms after the preload began.
+func (p *Preload) logRange(i int, what string) {
+	rng := p.ranges[i]
+	log.Printf("torrentengine: perf preload-%s file=%d range=%d start=%d length=%d of=%d after_ms=%d",
+		what, p.index, i, rng.Start, rng.Length, p.file.length, time.Since(p.began).Milliseconds())
 }
 
 // applyPriorities marks a background preload's pieces as wanted at normal
