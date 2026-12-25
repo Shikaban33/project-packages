@@ -1,15 +1,19 @@
 # Builds the torrent-engine library (Go core + Kotlin API) and publishes it to
 # GitHub Packages (https://maven.pkg.github.com/Shikaban33/project-packages) as
 # io.github.shikaban33:torrent-engine:<version>, and builds
-# the desktop sidecar torrentengine.exe (go/build-desktop.sh, windows/amd64).
+# the desktop sidecar torrentengine.exe (go/build-desktop.sh, windows/amd64) and the
+# Python wheel that carries it (torrent-engine/python, torrent_engine-<v>-py3-none-win_amd64.whl).
 #
-# Release: push a tag  torrent-engine-v<version>  (e.g. torrent-engine-v0.2.0 → 0.2.0).
-# Manual:  Actions → "torrent-engine: publish" → Run workflow, with a version.
+# Release: push a tag  torrent-engine-v<version>  (e.g. torrent-engine-v0.2.0 → 0.2.0). The version must
+#          match `version` in torrent-engine/python/pyproject.toml; it is checked first, so nothing is
+#          published when it doesn't.
+# Manual:  Actions → "torrent-engine: publish" → Run workflow, with a version (the wheel is built as
+#          pyproject's version, kept as a workflow artifact; no GitHub Release).
 #
 # Jobs:
-#   go-test  go vet + go test on ./... (engine and sidecar). Both others need it.
-#   sidecar  builds torrentengine.exe and keeps it as a workflow artifact; a tag
-#            also attaches it to the GitHub Release named after the tag.
+#   go-test  version check, go vet + go test on ./... (engine and sidecar). Both others need it.
+#   sidecar  builds torrentengine.exe and the wheel and keeps them as workflow artifacts; a tag
+#            also attaches both to the GitHub Release named after the tag (re-runnable: --clobber).
 #   publish  gomobile bind + the Maven publish.
 # sidecar and publish don't depend on each other: a failed Maven publish
 # doesn't stop the exe, and the other way round.
@@ -39,6 +43,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       version: ${{ steps.version.outputs.version }}
+      python_version: ${{ steps.version.outputs.python_version }}
     steps:
       - uses: actions/checkout@v4
 
@@ -55,7 +60,16 @@ jobs:
           if ! echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$'; then
             echo "Bad version: '$v'" >&2; exit 1
           fi
+          py_v=$(sed -n 's/^version *= *"\(.*\)"/\1/p' torrent-engine/python/pyproject.toml | head -n1)
+          if [ -z "$py_v" ]; then echo "No version in torrent-engine/python/pyproject.toml" >&2; exit 1; fi
+          if [ "$py_v" != "$v" ]; then
+            if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+              echo "Tag $GITHUB_REF_NAME doesn't match torrent-engine/python/pyproject.toml version $py_v" >&2; exit 1
+            fi
+            echo "::warning::The Python wheel is built as $py_v (pyproject.toml), the engine as $v"
+          fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "python_version=$py_v" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-go@v5
         with:
@@ -94,17 +108,38 @@ jobs:
           name: torrentengine-desktop-${{ needs.go-test.outputs.version }}
           path: torrent-engine/go/build/desktop/torrentengine.exe
 
-      - name: Attach the desktop sidecar to the GitHub Release
+      - uses: astral-sh/setup-uv@v6
+
+      # Platform wheel (py3-none-win_amd64) with the exe above as package data (python/hatch_build.py
+      # takes it from go/build/desktop/). Wheel only: an sdist can't carry the exe.
+      - name: Python wheel (torrent_engine, with torrentengine.exe)
+        working-directory: torrent-engine/python
+        run: |
+          uv build --wheel --out-dir dist
+          ls -l dist
+
+      - name: Keep the Python wheel
+        uses: actions/upload-artifact@v4
+        with:
+          name: torrent-engine-python-${{ needs.go-test.outputs.python_version }}
+          path: torrent-engine/python/dist/*.whl
+
+      - name: Attach the desktop sidecar and the wheel to the GitHub Release
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/torrent-engine-v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.go-test.outputs.version }}
+          REPO: ${{ github.repository }}
         run: |
           exe=torrent-engine/go/build/desktop/torrentengine.exe
+          wheel="torrent_engine-${VERSION}-py3-none-win_amd64.whl"
+          test -f "torrent-engine/python/dist/$wheel" || { echo "Missing $wheel" >&2; exit 1; }
           if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" "$exe" --clobber
+            gh release upload "$TAG" "$exe" "torrent-engine/python/dist/$wheel" --clobber
           else
-            gh release create "$TAG" "$exe" --title "$TAG" --notes "torrent-engine $TAG: Maven package io.github.shikaban33:torrent-engine, plus the desktop sidecar torrentengine.exe (protocol: torrent-engine/go/cmd/torrentengine-server/PROTOCOL.md)."
+            notes="torrent-engine ${VERSION}: Maven package io.github.shikaban33:torrent-engine, the desktop sidecar torrentengine.exe (protocol: torrent-engine/go/cmd/torrentengine-server/PROTOCOL.md), and the same exe as a Python wheel: uv add \"torrent-engine @ https://github.com/${REPO}/releases/download/${TAG}/${wheel}\""
+            gh release create "$TAG" "$exe" "torrent-engine/python/dist/$wheel" --title "$TAG" --notes "$notes"
           fi
 
   publish:
