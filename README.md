@@ -5,7 +5,7 @@ its own.
 
 | Package | What it is |
 |---|---|
-| [`torrent-engine/`](torrent-engine/) | Streaming torrent engine: Go core, Android library (Maven `io.github.shikaban33:torrent-engine`), desktop sidecar |
+| [`torrent-engine/`](torrent-engine/) | Streaming torrent engine: Go core, Android library (Maven `io.github.shikaban33:torrent-engine`), desktop sidecar (exe, and a Python wheel with it on the GitHub Release) |
 | [`versioning/`](versioning/) | Versions from git tags (`vX.Y.Z`) for Python and Gradle builds, and GitHub releases of the tagged builds |
 | [`release-picker/`](release-picker/) | Release-name parsing, ranking and the "Watch" pick for torrent apps: Kotlin + Python, one version (Kotlin/JVM: Maven `io.github.shikaban33:release-picker`; Python: wheel on the GitHub Release) |
 

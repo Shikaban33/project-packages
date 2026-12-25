@@ -1,0 +1,3 @@
+# Build output; the exe is never committed (it is added to the wheel from ../go/build/desktop/)
+dist/
+src/torrent_engine/bin/

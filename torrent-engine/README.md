@@ -127,6 +127,43 @@ Build (no C compiler needed, `CGO_ENABLED=0`): `bash torrent-engine/go/build-des
 as arguments (`linux/amd64 darwin/arm64`). A `torrent-engine-v*` tag also attaches `torrentengine.exe` to the
 GitHub Release of that tag.
 
+### Python
+
+Python apps (Windows x64, Python 3.10+) take the sidecar as a normal dependency instead of downloading the exe:
+the wheel `torrent_engine-<version>-py3-none-win_amd64.whl` on the tag's GitHub Release holds `torrentengine.exe`
+and finds it for you (stdlib only, no protocol client: the app speaks [`PROTOCOL.md`](go/cmd/torrentengine-server/PROTOCOL.md)).
+
+```bash
+uv add "torrent-engine @ https://github.com/Shikaban33/project-packages/releases/download/torrent-engine-v0.3.0/torrent_engine-0.3.0-py3-none-win_amd64.whl"
+```
+
+(in `pyproject.toml`: `"torrent-engine @ https://github.com/.../torrent_engine-0.3.0-py3-none-win_amd64.whl"`).
+The repository is public, so downloading the wheel needs no token.
+
+```python
+import subprocess
+import torrent_engine
+
+exe = torrent_engine.exe_path()   # pathlib.Path of the bundled torrentengine.exe
+torrent_engine.__version__        # == the release version (also ENGINE_VERSION, what the handshake reports)
+proc = subprocess.Popen([str(exe), ...], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+```
+
+`exe_path()` raises `FileNotFoundError` when the binary isn't there (a source checkout or an editable install).
+
+Build the wheel locally (the exe first; `TORRENT_ENGINE_EXE=<path>` picks another exe):
+
+```bash
+bash torrent-engine/go/build-desktop.sh                   # go/build/desktop/torrentengine.exe
+cd torrent-engine/python && uv build --wheel --out-dir dist
+```
+
+The build backend is hatchling; `python/hatch_build.py` adds the exe to the wheel as
+`torrent_engine/bin/torrentengine.exe` and sets the platform tag `py3-none-win_amd64`. Build the wheel only
+(`--wheel`): an sdist can't carry the exe, and a wheel build without the exe fails. `version` in
+`python/pyproject.toml` must equal the tag (`torrent-engine-v0.3.0` ↔ `0.3.0`); the workflow checks it before
+anything is published.
+
 ## 3. Safety
 
 - **Network gate and VPN binding.** `NetworkPolicy(allowed = false)` closes the Go client itself: no socket exists,
@@ -206,6 +243,7 @@ torrent-engine/
   src/main/java/...        Kotlin API (io.github.shikaban33.torrentengine)
   go/                      Go core: go.mod, torrentengine/*.go (+ tests), build.sh, env.sh
   go/build/                gomobile output (git-ignored)
+  python/                  Python wheel of the desktop sidecar: pyproject.toml, hatch_build.py, src/torrent_engine
 ```
 
 The Gradle task `:torrent-engine:buildGoAar` runs `go/build.sh` (gomobile bind, four ABIs, Java package
@@ -234,8 +272,9 @@ git tag torrent-engine-v0.1.0
 git push origin torrent-engine-v0.1.0
 ```
 
-The workflow first runs `go vet` and `go test` on `go/./...` (job `go-test`). After that two independent jobs
-run: `sidecar` builds `torrentengine.exe` (kept as an artifact, attached to the tag's GitHub Release) and
+The workflow first checks that the tag matches `version` in `python/pyproject.toml`, then runs `go vet` and
+`go test` on `go/./...` (job `go-test`). After that two independent jobs run: `sidecar` builds
+`torrentengine.exe` and the Python wheel (kept as artifacts, both attached to the tag's GitHub Release) and
 `publish` runs `go/build.sh` (bind) and publishes `io.github.shikaban33:torrent-engine:0.1.0` with the job's
 `GITHUB_TOKEN`. A failed Maven publish doesn't stop the exe. It can also be started by hand
 (Actions → "torrent-engine: publish" → version). A version can't be published twice: bump it.

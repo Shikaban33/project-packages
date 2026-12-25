@@ -1,0 +1,26 @@
+# The desktop sidecar (torrentengine.exe, built by ../go/build-desktop.sh) as a Python package: a platform
+# wheel (py3-none-win_amd64) with the exe as package data and `torrent_engine.exe_path()` to find it.
+# Released with the rest of torrent-engine: the tag torrent-engine-vX.Y.Z attaches this wheel to its GitHub
+# Release, so keep `version` equal to the tag (.github/workflows/torrent-engine-publish.yml checks it first).
+#
+# Build the exe first, then the wheel only (an sdist can't carry the exe):
+#   bash torrent-engine/go/build-desktop.sh            # → torrent-engine/go/build/desktop/torrentengine.exe
+#   cd torrent-engine/python && uv build --wheel --out-dir dist
+# hatch_build.py adds the exe (TORRENT_ENGINE_EXE=<path> picks another one) and sets the platform tag.
+[project]
+name = "torrent-engine"
+version = "0.3.0"
+description = "Streaming torrent engine desktop sidecar (torrentengine.exe) for Python apps on Windows."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/torrent_engine"]
+
+[tool.hatch.build.targets.wheel.hooks.custom]
+# hatch_build.py
