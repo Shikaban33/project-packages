@@ -1,0 +1,13 @@
+# The Python port of release-picker (the Kotlin library one folder up). Released together with it: the tag
+# release-picker-vX.Y.Z publishes the Kotlin jar (Maven) and this wheel/sdist (GitHub Release) as one version,
+# so keep `version` equal to the tag (.github/workflows/release-picker-publish.yml checks it).
+[project]
+name = "release-picker"
+version = "0.2.0"
+description = "Release-name parsing, ranking and the Watch pick for torrent apps (Python port of the Kotlin library)."
+requires-python = ">=3.10"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"

@@ -1,8 +1,14 @@
-# Tests the release-picker library (plain Kotlin/JVM) and publishes it to GitHub Packages
-# (https://maven.pkg.github.com/Shikaban33/project-packages) as io.github.shikaban33:release-picker:<version>.
+# Tests and releases the release-picker package, both languages at one version:
+# - Kotlin/JVM: published to GitHub Packages (https://maven.pkg.github.com/Shikaban33/project-packages)
+#   as io.github.shikaban33:release-picker:<version>;
+# - Python (release-picker/python): the wheel and sdist, attached to the tag's GitHub Release.
 #
-# Release: push a tag  release-picker-v<version>  (e.g. release-picker-v0.1.0 → 0.1.0).
-# Manual:  Actions → "release-picker: publish" → Run workflow, with a version.
+# Release: push a tag  release-picker-v<version>  (e.g. release-picker-v0.2.0 → 0.2.0). The version must match
+#          `version` in release-picker/python/pyproject.toml; it is checked first, so nothing is published
+#          when it doesn't.
+# Manual:  Actions → "release-picker: publish" → Run workflow, with a version: tests both, publishes the
+#          Kotlin library at that version, keeps the Python files (pyproject's version) as a workflow
+#          artifact, makes no GitHub Release.
 name: "release-picker: publish"
 
 on:
@@ -16,7 +22,7 @@ on:
         required: true
 
 permissions:
-  contents: read
+  contents: write # the GitHub Release (Python files)
   packages: write
 
 concurrency:
@@ -43,7 +49,42 @@ jobs:
           if ! echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$'; then
             echo "Bad version: '$v'" >&2; exit 1
           fi
+          py_v=$(sed -n 's/^version *= *"\(.*\)"/\1/p' release-picker/python/pyproject.toml | head -n1)
+          if [ -z "$py_v" ]; then echo "No version in release-picker/python/pyproject.toml" >&2; exit 1; fi
+          if [ "$py_v" != "$v" ]; then
+            if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+              echo "Tag $GITHUB_REF_NAME doesn't match release-picker/python/pyproject.toml version $py_v" >&2; exit 1
+            fi
+            echo "::warning::Python files are built as $py_v (pyproject.toml), the Kotlin library as $v"
+          fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "python_version=$py_v" >> "$GITHUB_OUTPUT"
+
+      # ── Python (before anything is published) ───────────────────────────────
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Python tests (Python 3.10 and 3.13)
+        working-directory: release-picker/python
+        env:
+          PYTHONPATH: src
+        run: |
+          for py in 3.10 3.13; do
+            echo "== Python $py"
+            uv run --no-project --python "$py" python -m unittest discover -s tests -v
+          done
+
+      - name: Build wheel and sdist
+        working-directory: release-picker/python
+        run: uv build --out-dir dist
+
+      - name: Keep the Python files
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-picker-python-${{ steps.version.outputs.python_version }}
+          path: release-picker/python/dist/*
+
+      # ── Kotlin ──────────────────────────────────────────────────────────────
 
       - uses: actions/setup-java@v4
         with:
@@ -52,15 +93,43 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Test and publish to GitHub Packages
+      - name: Kotlin tests
         env:
-          GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PICKER_VERSION: ${{ steps.version.outputs.version }}
         run: |
           chmod +x gradlew
           # gradle.properties pins org.gradle.java.home to the dev machine's JDK: point it at this runner's
           ./gradlew --no-daemon -Dorg.gradle.java.home="$JAVA_HOME" \
             -PreleasePicker.version="$PICKER_VERSION" \
-            :release-picker:test \
+            :release-picker:test
+
+      # ── Publish: GitHub Release first, Maven last ───────────────────────────
+      # GitHub Packages refuses a version that is already there, while the release step can run again
+      # (it uploads over an existing release). So if a step fails, re-running the job works.
+
+      - name: GitHub Release (tag only)
+        if: github.event_name == 'push'
+        working-directory: release-picker/python
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.version.outputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            wheel="release_picker-${VERSION}-py3-none-any.whl"
+            notes="release-picker ${VERSION}. Kotlin: implementation(\"io.github.shikaban33:release-picker:${VERSION}\") from GitHub Packages. Python: uv add \"release-picker @ https://github.com/${REPO}/releases/download/${TAG}/${wheel}\""
+            gh release create "$TAG" dist/* --title "$TAG" --notes "$notes"
+          fi
+
+      - name: Publish to GitHub Packages
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PICKER_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          ./gradlew --no-daemon -Dorg.gradle.java.home="$JAVA_HOME" \
+            -PreleasePicker.version="$PICKER_VERSION" \
             :release-picker:publishMavenPublicationToGitHubPackagesRepository
