@@ -1,0 +1,115 @@
+# Real anime release names (nyaa.si RSS, Dec 2026; source "made": the forms the anime naming rules were written
+# for) with what AnimeReleaseParser, releaseGroup, variantKey and variantLabel must give. Read by
+# AnimeNamesTableTest (Kotlin) and test_anime_table.py (Python), in place: both languages, one fixture.
+# Columns (TAB-separated): source, name, group, season, episodes, seasons, pack, resolution, variant, label, key, bug
+#   source: a block of names compared with each other (variant column).
+#   group: releaseGroup(name).name, or "-" for none.
+#   season, episodes, seasons, pack, resolution: as in names.tsv, read by AnimeReleaseParser.
+#   variant: a letter. In one source block, rows with the same letter must have equal variantKey (one release in
+#     several qualities) and rows with different letters different keys. "*" = not compared.
+#   label: variantLabel(name) ("-" = ""); key: the exact variantKey(name, AnimeReleaseParser), pinned so both
+#     languages give the same string ("*" = not pinned).
+#   "*" in any value column = not checked.
+#   bug: "-" = must give exactly these values. "B<n>" = the EXPECTED values are what the code should give, but it
+#   does not yet (known defect n); the tests print such rows without failing.
+source	name	group	season	episodes	seasons	pack	resolution	variant	label	key	bug
+subsplease-dandadan	[SubsPlease] Dandadan - 21 (1080p) [5A757FA8].mkv	SubsPlease	-	21	-	-	FHD	A	1080p	*	-
+subsplease-dandadan	[SubsPlease] Dandadan - 21 (720p) [FAF7CD93].mkv	SubsPlease	-	21	-	-	HD	A	720p	*	-
+subsplease-dandadan	[SubsPlease] Dandadan - 21 (480p) [677D8079].mkv	SubsPlease	-	21	-	-	SD	A	480p	subsplease|dandadan|s=|e=21|||n=|x=	-
+subsplease-dandadan	[SubsPlease] Dandadan - 22 (1080p) [8242DEEF].mkv	SubsPlease	-	22	-	-	FHD	B	1080p	*	-
+erai-spy-x-family	[Erai-raws] Spy x Family Season 3 - 12 [1080p CR WEB-DL AVC AAC][MultiSub][D80182AB]	Erai-raws	3	12	3	-	FHD	A	1080p · CR · AVC	erairaws|spy x family|s=3|e=12|||n=|x=	-
+erai-spy-x-family	[Erai-raws] Spy x Family Season 3 - 12 [1080p CR WEBRip HEVC AAC][MultiSub][28139C82]	Erai-raws	3	12	3	-	FHD	A	1080p · CR · HEVC	*	-
+erai-spy-x-family	[Erai-raws] Spy x Family Season 3 - 12 [480p CR WEB-DL AVC AAC][MultiSub][D19D80C4]	Erai-raws	3	12	3	-	SD	A	480p · CR · AVC	*	-
+erai-spy-x-family	[Erai-raws] Spy x Family Season 3 - 13 [1080p CR WEB-DL AVC AAC][MultiSub][C2A05068]	Erai-raws	3	13	3	-	FHD	B	1080p · CR · AVC	*	-
+erai-apothecary	[Erai-raws] Kusuriya no Hitorigoto 3rd Season - 11 [1080p CR WEB-DL AVC AAC][MultiSub][A166B003]	Erai-raws	-	11	-	-	FHD	A	1080p · CR · AVC	erairaws|kusuriya no hitorigoto|s=3|e=11|||n=|x=	-
+erai-apothecary	[Erai-raws] Kusuriya no Hitorigoto 3rd Season - 11 [480p CR WEB-DL AVC AAC][MultiSub][082DEC03]	Erai-raws	-	11	-	-	SD	A	480p · CR · AVC	*	-
+erai-apothecary	[Erai-raws] Kusuriya no Hitorigoto 3rd Season - 10 [1080p CR WEBRip HEVC AAC][MultiSub][F5E829E9]	Erai-raws	-	10	-	-	FHD	B	1080p · CR · HEVC	*	-
+doomdos	[Doomdos] - Black Clover - S02E12 [2160p IQ WEB-DL]	Doomdos	2	12	2	-	UHD	A	2160p · iQIYI	*	-
+doomdos	[Doomdos] - Black Clover - S02E12 [1080p IQ WEB-DL]	Doomdos	2	12	2	-	FHD	A	1080p · iQIYI	*	-
+doomdos	[Doomdos] - Black Clover - S02E13 [1080p BILIBILI INTERNATIONAL WEB-DL]	Doomdos	2	13	2	-	FHD	B	1080p · BILI	*	-
+doomdos	[Doomdos] - AOTU Shijie Reborn - S01E06 [4K BILIBILI COM WEB-DL] [AOTU World Reborn]	Doomdos	1	6	1	-	UHD	C	4K · BILI	*	-
+doomdos	[Doomdos] - AOTU Shijie Reborn - S01E06 [1080p BILIBILI COM WEB-DL] [AOTU World Reborn]	Doomdos	1	6	1	-	FHD	C	1080p · BILI	*	-
+varyg-dandadan	DAN DA DAN S02E11 Hey its a Kaiju 1080p CR WEB-DL MULTi AAC2.0 H 264-VARYG (Dandadan 2nd Season, Multi-Audio, Multi-Subs)	VARYG	2	11	2	-	FHD	A	1080p · CR · AVC · MULTi	varyg|dan da dan|s=2|e=11|||n=|x=	-
+varyg-dandadan	DAN DA DAN S02E11 Hey its a Kaiju 1080p NF WEB-DL DUAL AAC2.0 H 264-VARYG (Dandadan 2nd Season, Dual-Audio, Multi-Subs)	VARYG	2	11	2	-	FHD	A	1080p · NF · AVC · DUAL	*	-
+varyg-dandadan	DAN DA DAN S02E11 Hey its a Kaiju 1080p CR WEB-DL DUAL AAC2.0 H 264-VARYG (Dandadan, Dual-Audio, Multi-Subs)	VARYG	2	11	2	-	FHD	A	1080p · CR · AVC · DUAL	*	-
+varyg-dandadan	DAN DA DAN S02E10 The Secret Art of Being Attractive 1080p NF WEB-DL DUAL AAC2.0 H 264-VARYG (Dandadan 2nd Season, Dual-Audio, Multi-Subs)	VARYG	2	10	2	-	FHD	B	1080p · NF · AVC · DUAL	*	-
+varyg-solo-leveling	Solo Leveling S02E12 Are You the King of Humans 1080p CR WEB-DL MULTi AAC2.0 H 264-VARYG (Ore dake Level Up na Ken, Multi-Audio, Multi-Subs)	VARYG	2	12	2	-	FHD	A	1080p · CR · AVC · MULTi	*	-
+varyg-solo-leveling	Solo Leveling S02E12 1080p CR WEB-DL AAC2.0 H 264 DUAL-VARYG (Ore dake Level Up na Ken, Dual-Audio, Multi-Subs)	VARYG	2	12	2	-	FHD	A	1080p · CR · AVC · DUAL	*	-
+varyg-solo-leveling	Solo Leveling S02E11 Its Going to Get Even More Intense 1080p CR WEB-DL AAC2.0 H 264 MULTi-VARYG (Ore dake Level Up na Ken, Multi-Audio, Multi-Subs)	VARYG	2	11	2	-	FHD	B	1080p · CR · AVC · MULTi	*	-
+toonshub-solo-leveling	[ToonsHub] Solo Leveling S02E13 1080p CR WEB-DL AAC2.0 H.264 (Ore dake Level Up na Ken, Multi-Audio, Multi-Subs)	ToonsHub	2	13	2	-	FHD	A	1080p · CR · AVC · MULTi	*	-
+toonshub-solo-leveling	[ToonsHub] Solo Leveling S02E13 1080p AMZN WEB-DL DDP2.0 H.264 (Ore dake Level Up na Ken, Dual-Audio, Multi-Subs)	ToonsHub	2	13	2	-	FHD	A	1080p · AMZN · AVC · DUAL	*	-
+toonshub-solo-leveling	[ToonsHub] Solo Leveling S02E13 1080p B-Global WEB-DL AAC2.0 H.265 (Ore dake Level Up na Ken, Multi-Subs)	ToonsHub	2	13	2	-	FHD	A	1080p · BILI · HEVC	*	-
+one-piece-1180	[ToonsHub] One Piece EP1180 1080p NF WEB-DL AAC2.0 H.264 (Multi-Subs)	ToonsHub	-	1180	-	-	FHD	A	1080p · NF · AVC	toonshub|one piece|s=|e=1180|||n=|x=	-
+one-piece-1180	[ToonsHub] One Piece EP1180 2160p BILI WEB-DL AAC2.0 H.264 (Multi-Subs)	ToonsHub	-	1180	-	-	UHD	A	2160p · BILI · AVC	*	-
+one-piece-1180	One Piece S01E1180 1080p NF WEB-DL AAC2.0 H.264-VARYG (Multi-Subs)	VARYG	1	1180	1	-	FHD	B	1080p · NF · AVC	*	-
+one-piece-1180	One Piece S01E1180 Elbaph in Despair-Diabolical Covenant Domi Reversi 1080p BILI WEB-DL AAC2.0 H.264-VARYG (Multi-Subs)	VARYG	1	1180	1	-	FHD	B	1080p · BILI · AVC	*	-
+one-piece-1180	One Piece S01E1180 Elbaph in Despair-Diabolical Covenant Domi Reversi REPACK 1080p CR WEB-DL AAC2.0 H.264-VARYG (Multi-Subs)	VARYG	1	1180	1	-	FHD	B	1080p · CR · AVC · REPACK	*	-
+toonshub-scene	Boruto: Naruto Next Generations - S01E293 - 2160p WEB HEVC -ToonsHub (B-Global).mkv	ToonsHub	1	293	1	-	UHD	A	2160p · BILI · HEVC	toonshub|boruto naruto next generations|s=1|e=293|||n=|x=	-
+dbd-raws	[DBD-Raws][火影忍者 疾风传/Naruto Shippuuden][358-385TV][BOX6][美版/USA.Ver][1080P][BDRip][HEVC-10bit][FLACx2][MKV](NARUTO -ナルト- 疾風伝)	DBD-Raws	-	-	-	-	FHD	A	1080p · HEVC	*	-
+dbd-raws	[DBD-Raws][火影忍者 疾风传/Naruto Shippuuden][386-412TV][BOX7][美版/USA.Ver][1080P][BDRip][HEVC-10bit][FLACx2][MKV](NARUTO -ナルト- 疾風伝)	DBD-Raws	-	-	-	-	FHD	B	1080p · HEVC	dbdraws|火影忍者 疾风传 naruto shippuuden|s=|e=||bd|n=box7|x=	-
+dbd-raws	[DBD-Raws][博人传 -火影忍者新时代-/Boruto: Naruto Next Generations/BORUTO-ボルト- NARUTO NEXT GENERATIONS][156-176TV][BOX12][美版/USA.Ver][1080P][BDRip][HEVC-10bit][FLAC][MKV]	DBD-Raws	-	-	-	-	FHD	C	1080p · HEVC	*	-
+dbd-raws	[DBD-Raws][博人传 -火影忍者新时代-/Boruto: Naruto Next Generations/BORUTO-ボルト- NARUTO NEXT GENERATIONS][177-189TV+特典映像][BOX13][美版/USA.Ver][1080P][BDRip][HEVC-10bit][FLAC][MKV]	DBD-Raws	-	-	-	-	FHD	D	1080p · HEVC	*	-
+almighty-volumes	[Almighty] Jujutsu Kaisen S3 [BD 1920x1080 x264 FLAC][Multiple subs]	Almighty	3	-	3	pack	FHD	A	1080p · AVC	*	-
+almighty-volumes	[Almighty] Jujutsu Kaisen S3 Vol.1 [BD 1920x1080 x264 FLAC][Multiple subs]	Almighty	3	-	3	pack	FHD	B	1080p · AVC	*	-
+almighty-volumes	[Almighty] Jujutsu Kaisen S3 Vol.2 [BD 1920x1080 x264 FLAC][Multiple subs]	Almighty	3	-	3	pack	FHD	C	1080p · AVC	almighty|jujutsu kaisen|s=3|e=|pack|bd|n=vol2|x=	-
+almighty-volumes	[Almighty] Jujutsu Kaisen S3 Vol.3 [BD 1920x1080 x264 FLAC][Multiple subs]	Almighty	3	-	3	pack	FHD	D	1080p · AVC	*	-
+sylvar-gintama	[Sylvar] Gintama S10 E01-E12 (BD Remux 1080p x264 8-bit FLAC) | Gintama.: Silver Soul Arc | Gintama.: Shirogane no Tamashii-hen	Sylvar	10	1-12	10	pack	FHD	A	1080p · AVC	*	-
+sylvar-gintama	[Sylvar] Gintama S10 E13-E26 (BD Remux 1080p x264 8-bit FLAC) | Gintama.: Silver Soul Arc - Second Half War | Gintama.: Shirogane no Tamashii-hen - Kouhan-sen	Sylvar	10	13-26	10	pack	FHD	B	1080p · AVC	*	-
+sylvar-gintama	[Sylvar] Gintama Season 9 (BD Remux 1080p x264 8-bit FLAC) | Gintama.: Slip Arc | Gintama.: Porori-hen	Sylvar	9	-	9	pack	FHD	C	1080p · AVC	*	-
+serenae-precure	[Serenae] Meitantei Precure! - 47 (1080p).mkv	Serenae	-	47	-	-	FHD	A	1080p	*	-
+serenae-precure	[Serenae] Meitantei Precure! - 47 (720p).mkv	Serenae	-	47	-	-	HD	A	720p	*	-
+serenae-precure	[Serenae] Meitantei Precure! - 47 Fanart Corner (1080p).mkv	Serenae	-	47	-	-	FHD	B	1080p	serenae|meitantei precure|s=|e=47|||n=|x=corner	-
+gintama-3-nen	[SubsPlease] Gintama - 3-nen Z-gumi Ginpachi-sensei - 11 (1080p) [FCADACDA].mkv	SubsPlease	-	11	-	-	FHD	A	1080p	subsplease|gintama 3 nen z gumi ginpachi sensei|s=|e=11|||n=|x=	-
+gintama-3-nen	[SubsPlease] Gintama - 3-nen Z-gumi Ginpachi-sensei - 11 (480p) [0E1A7D43].mkv	SubsPlease	-	11	-	-	SD	A	480p	*	-
+gintama-3-nen	[SubsPlease] Gintama - 3-nen Z-gumi Ginpachi-sensei - 12 (1080p) [4A418CEA].mkv	SubsPlease	-	12	-	-	FHD	B	1080p	*	-
+gintama-3-nen	[SubsPlease] Gintama - 3-nen Z-gumi Ginpachi-sensei (01-12) (1080p) [Batch]	SubsPlease	-	1-12	-	pack	FHD	C	1080p	*	-
+gintama-3-nen	[SubsPlease] Gintama - 3-nen Z-gumi Ginpachi-sensei (01-12) (720p) [Batch]	SubsPlease	-	1-12	-	pack	HD	C	720p	*	-
+gintama-3-nen	[ASW] Gintama - 3-nen Z-gumi Ginpachi-sensei - 11 [1080p HEVC x265 10Bit][AAC]	ASW	-	11	-	-	FHD	D	1080p · HEVC	*	-
+number-titles	[Anime Time] 86 (Eighty Six) [BD] [Dual Audio][1080p][HEVC 10bit x265][OPUS][Multi Sub] [Batch]	Anime Time	-	-	-	pack	FHD	A	1080p · HEVC · DUAL	*	-
+number-titles	[Anime Time] Kaiju No. 8 (Kaijuu 8-gou) - (Season 2) + NC [BD] [Dual Audio][1080p][HEVC 10bit x265][AAC][Eng Sub] [Batch]	Anime Time	2	-	2	pack	FHD	B	1080p · HEVC · DUAL	animetime|kaiju no 8|s=2|e=|pack|bd|n=|x=nc	-
+extras	[Anime Time] Solo Leveling (Season 02) + NC OP & NC ED + OST [MP3] [Tri Audio] [BD] [1080p][HEVC 10bit x265][AAC][Multi Sub] [Batch] Ore dake Level Up na Ken	Anime Time	2	-	2	pack	FHD	A	1080p · HEVC	*	-
+extras	[Anime Time] Solo Leveling (Season 02) [1080p][HEVC 10bit x265][AAC][Multi Sub] [Batch] Ore dake Level Up na Ken	Anime Time	2	-	2	pack	FHD	B	1080p · HEVC	*	-
+bd-vs-web	[Ironclad] Sousou no Frieren - S02 [BD.1080p.AV1] | Frieren: Beyond Journey's End (Multi-Audio, Multi-Subs)	Ironclad	2	-	2	pack	FHD	A	1080p · AV1 · MULTi	ironclad|sousou no frieren|s=2|e=|pack|bd|n=|x=	-
+bd-vs-web	[Ironclad] Sousou no Frieren - S02 [WEB.1080p.AV1] | Frieren: Beyond Journey's End (Multi-Audio, Multi-Subs)	Ironclad	2	-	2	pack	FHD	B	1080p · AV1 · MULTi	*	-
+bd-vs-web	[EMBER] Solo Leveling (2025) (Season 2) [BDRip] [1080p Dual Audio HEVC 10 bits DDP] (Ore dake Level Up na Ken Season 2: Arise from the Shadow) (Batch)	EMBER	2	-	2	pack	FHD	C	1080p · HEVC · DUAL	*	-
+bd-vs-web	[EMBER] Solo Leveling (2025) (Season 2) [1080p] [Dual Audio HEVC WEBRip DDP] (Ore dake Level Up na Ken Season 2: Arise from the Shadow) (Batch)	EMBER	2	-	2	pack	FHD	D	1080p · HEVC · DUAL	*	-
+himejoshi-bd	[Himejoshi] Sakura Trick - S01 (BD 1080p AV1) | 桜Trick | VOSTFR | 简繁内封 | 01-12 | Batch	Himejoshi	1	-	1	pack	FHD	A	1080p · AV1	*	-
+himejoshi-bd	[Himejoshi] Sakura Trick - S01 (BD 1080p HEVC FLAC) | 桜Trick | VOSTFR | 简繁内封 | 01-12 | Batch	Himejoshi	1	-	1	pack	FHD	A	1080p · HEVC	*	-
+subsplease-frieren	[SubsPlease] Sousou no Frieren S2 (01-10) (1080p) [Batch]	SubsPlease	2	1-10	2	pack	FHD	A	1080p	*	-
+subsplease-frieren	[SubsPlease] Sousou no Frieren S2 (01-10) (480p) [Batch]	SubsPlease	2	1-10	2	pack	SD	A	480p	*	-
+subsplease-frieren	[SubsPlease] Sousou no Frieren (01-28) (1080p) [V2] [Batch]	SubsPlease	-	1-28	-	pack	FHD	B	1080p · v2	*	-
+subsplease-frieren	[SubsPlease] Sousou no Frieren S2 - 10 (720p) [F95E58BA].mkv	SubsPlease	2	10	2	-	HD	C	720p	*	-
+yameii-dub	[Yameii] DAN DA DAN - S02E11 [English Dub] [CR WEB-DL 1080p] [226EDBDC] (Dandadan)	Yameii	2	11	2	-	FHD	A	1080p · CR · Dub	*	-
+yameii-dub	[Yameii] DAN DA DAN - S02E11 [English Dub] [CR WEB-DL 720p] [2DD0EAE0] (Dandadan)	Yameii	2	11	2	-	HD	A	720p · CR · Dub	*	-
+yameii-dub	[Yameii] DAN DA DAN - S02E10 [English Dub] [CR WEB-DL 1080p] [C6E9ADED] (Dandadan)	Yameii	2	10	2	-	FHD	B	1080p · CR · Dub	*	-
+gintama-movie	Gintama.the.Movie.Yoshiwara.in.Flames.2026.1080p.AMZN.WEB-DL.DDP2.0.H.264-YMrPro (新劇場版 銀魂 -吉原大炎上-, Multi-Subs)	YMrPro	-	-	-	-	FHD	A	1080p · AMZN · AVC	ymrpro|gintama the movie yoshiwara in flames|s=|e=|||n=|x=movie	-
+gintama-movie	Gintama.the.Movie.Yoshiwara.in.Flames.2026.1080p.NF.WEB-DL.MULTi.DDP5.1.H.264-YMrPro.mkv (新劇場版 銀魂 -吉原大炎上-, Multi-Audio, Multi-Subs)	YMrPro	-	-	-	-	FHD	A	1080p · NF · AVC · MULTi	*	-
+gintama-movie	Gintama Yoshiwara in Flames 2026 1080p NF WEB-DL MULTi DDP5.1 H.264-VARYG (Shin Gintama Movie: Yoshiwara Daienjou, Multi-Audio, Multi-Subs)	VARYG	-	-	-	-	FHD	B	1080p · NF · AVC · MULTi	*	-
+gintama-movie	Gintama Yoshiwara in Flames 2026 1080p NF WEB-DL DUAL DDP5.1 H.264-VARYG (Shin Gintama Movie: Yoshiwara Daienjou, Dual-Audio)	VARYG	-	-	-	-	FHD	B	1080p · NF · AVC · DUAL	*	-
+scene-groups	JUJUTSU KAISEN S02 MULTi 1080p DSNP WEB-DL AAC2.0 H.264-Tsundere-Raws (READNFO, VF, FRENCH, SUBFRENCH, VOSTFR, Multi Subs, Multi Audio, Sorcery Fight, JJK, Jujutsu Kaisen (TV), Jujutsu Kaisen S2)	Tsundere-Raws	2	-	2	pack	FHD	A	1080p · DSNP · AVC · MULTi	*	-
+scene-groups	Frieren Beyond Journeys End S02 1080p BD Remux FLAC [JAP/ENG/SPA]- AF	AF	2	-	2	pack	FHD	B	1080p	*	-
+scene-groups	Caged.Character.S01.MULTiSUBS.1080p.WEB.H265-TLREBORN (Subs : fr,en,es,de,el,fi,hu,it,pl,pt,ro,zh) (笼中人 | Long Zhong Ren)	TLREBORN	1	-	1	pack	FHD	C	1080p · HEVC	tlreborn|caged character|s=1|e=|pack||n=|x=	-
+cjk-names	[Prejudice-Studio] 弹珠汽水瓶里的千岁同学 Chitose kun wa Ramune Bin no Naka - 25 [B-Intl WEB-DL 1080P AVC 8Bit AAC MKV][简繁内封]	Prejudice-Studio	-	25	-	-	FHD	A	1080p · BILI · AVC	*	-
+cjk-names	[DONGHUA CENTRAL] A Record of a Mortal's Journey to Immortality - 凡人修仙传 (Fan Ren Xiu Xian Zhuan) - 206 [4K 8bit AAC]	DONGHUA CENTRAL	-	206	-	-	UHD	B	4K	*	-
+cjk-names	[Furretar] 台配 - 我独自升级 (Solo Leveling) (Season 1-2) (Mandarin Chinese Dub) (Matching Soft Subs) [國語][国语][中文配音][中配版] (我獨自升級) (Ore dake Level Up na Ken)	Furretar	-	-	1,2	pack	UNKNOWN	C	Dub	*	-
+no-group	One Piece - 1156 [English Dub][1080p]	-	-	1156	-	-	FHD	A	1080p · Dub	*	-
+no-group	DANDADAN S02 [2025] COMPLETE 1080p BDRip x265 DUAL FLAC 2.0 Kira [SEV]	-	2	-	2	pack	FHD	B	1080p · HEVC · DUAL	*	-
+no-group	Naruto Shippuden 215 Remaster (BDRip 1080p x265 FLAC Multi) - Ryūjin 竜神	-	-	-	-	-	FHD	C	1080p · HEVC · MULTi	*	-
+no-group	Naruto Shippuden 163 Remaster (BDRip 1080p x265 FLAC Multi) - Ryūjin 竜神	-	-	-	-	-	FHD	D	1080p · HEVC · MULTi	*	-
+no-group	[Hentai] Android wa Keiken Ninzuu ni Hairimasu ka (BD 1080p HEVC Opus) [Uncensored] (Batch)	-	-	-	-	pack	FHD	E	1080p · HEVC	*	-
+no-group	[台配] 海贼王 (One Piece) (Episode 1-1155 + Specials + Movie) (Taiwanese Mandarin Chinese Dub) (Matching Soft Subs) [国语][中文配音] (航海王) (海賊王)	-	-	1-1155	-	pack	UNKNOWN	F	Dub	*	-
+made	[SubsPlease] Show - 05 (1080p) [ABCD1234].mkv	SubsPlease	-	5	-	-	FHD	*	1080p	*	-
+made	[Group] Show - 05v2 [1080p]	Group	-	5	-	-	FHD	*	1080p · v2	*	-
+made	[Group]_Show_-_07_[720p]	Group	-	7	-	-	HD	*	720p	*	-
+made	[Group][Show][05][1080p]	Group	-	5	-	-	FHD	*	1080p	*	-
+made	[Group] Show S2 - 05 [1080p]	Group	2	5	2	-	FHD	*	1080p	*	-
+made	[Group] Show - 01-12 [1080p]	Group	-	1-12	-	pack	FHD	*	1080p	*	-
+made	[Group] Show - 01 ~ 24 (1080p)	Group	-	1-24	-	pack	FHD	*	1080p	*	-
+made	[Group] Show (01-12) [1080p]	Group	-	1-12	-	pack	FHD	*	1080p	*	-
+made	[Judas] Show (Season 1) [1080p][HEVC x265 10bit] (Batch)	Judas	1	-	1	pack	FHD	*	1080p · HEVC	*	-
+made	Show Movie - 2019 (2019) [1080p]	-	-	-	-	-	FHD	*	1080p	*	-
+made	[Group] Show - 05 [1080p] [Batch]	Group	-	5	-	pack	FHD	*	1080p	*	-
+made	Show S01E05 1080p WEB	-	1	5	1	-	FHD	*	1080p	*	-
+made	[1080p][Group] Show - 05.mkv	Group	-	5	-	-	FHD	*	1080p	*	-
+toonshub-apostrophe	[ToonsHub] GINTAMA Mr. Ginpachi's Zany Class S01E12 1080p NF WEB-DL AAC2.0 H.264 (3-nen Z-gumi Ginpachi-sensei, Multi-Subs)	ToonsHub	1	12	1	-	FHD	A	1080p · NF · AVC	toonshub|gintama mr ginpachis zany class|s=1|e=12|||n=|x=	-
+toonshub-apostrophe	[ToonsHub] Gintama Mr. Ginpachis Zany Class S01E12 1080p CR WEB-DL DUAL AAC2.0 H.264 (3-nen Z-gumi Ginpachi-sensei, Dual-Audio, Multi-Subs)	ToonsHub	1	12	1	-	FHD	A	1080p · CR · AVC · DUAL	*	-

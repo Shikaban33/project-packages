@@ -9,7 +9,7 @@ and translated by :func:`jregex` where Java and Python ``re`` differ:
 - ``$`` (no MULTILINE) matches at the end or before a final line terminator: ``\\r\\n``, or one of
   ``\\n \\r \\u0085 \\u2028 \\u2029`` (but not between ``\\r`` and ``\\n``). Python's ``$`` knows ``\\n`` only.
 - ``\\p{L}`` (letters) and ``[\\p{L}\\p{N}]`` (letters and numbers) don't exist in Python ``re``:
-  ``[^\\W_]`` is exactly letters and numbers; letters are ``[^\\W\\d_]`` minus the non-decimal numbers
+  ``[^\\W_]`` is exactly letters and numbers (``[^\\p{L}\\p{N}]`` is ``[\\W_]``); letters are ``[^\\W\\d_]`` minus the non-decimal numbers
   (``²``, ``½``, ``Ⅻ``...).
 - Possessive quantifiers (``*+``, ``++``) exist from Python 3.11 only. Every one in this library is
   followed by something its class can't match, so on 3.10 the greedy form matches the same text.
@@ -60,12 +60,15 @@ _NUMBERS_NOT_LETTERS = _class_of(
 LETTER = "(?:(?!" + _NUMBERS_NOT_LETTERS + r")[^\W\d_])"
 #: Java ``[\p{L}\p{N}]``: a Unicode letter or number.
 LETTER_OR_NUMBER = r"[^\W_]"
+#: Java ``[^\p{L}\p{N}]``: anything but a Unicode letter or number.
+NOT_LETTER_OR_NUMBER = r"[\W_]"
 
 _SPACE = r" \t\n\x0b\f\r"
 _DOT = r"[^\n\r\x85\u2028\u2029]"
 _DOLLAR = r"(?=(?:\r\n|(?<!\r)\n|[\r\x85\u2028\u2029])?\Z)"
 
 _P_LN = r"[\p{L}\p{N}]"
+_NOT_P_LN = r"[^\p{L}\p{N}]"
 _P_L_CLASS = r"[\p{L}]"
 _P_L = r"\p{L}"
 
@@ -107,6 +110,10 @@ def translate(pattern: str) -> str:
         if pattern.startswith(_P_LN, i):
             out.append(LETTER_OR_NUMBER)
             i += len(_P_LN)
+            continue
+        if pattern.startswith(_NOT_P_LN, i):
+            out.append(NOT_LETTER_OR_NUMBER)
+            i += len(_NOT_P_LN)
             continue
         if pattern.startswith(_P_L_CLASS, i):
             out.append(LETTER)

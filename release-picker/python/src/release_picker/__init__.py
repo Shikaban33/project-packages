@@ -1,9 +1,10 @@
-"""release-picker: release-name parsing, ranking and the "Watch" pick for torrent apps.
+"""release-picker: release-name parsing, ranking, the "Watch" pick and release groups for torrent apps.
 
 The Python port of the Kotlin library in the same package folder (``release-picker/src/main/kotlin``).
-Both follow the same rules and are held to the same fixture (``release/names.tsv``).
+Both follow the same rules and are held to the same fixtures (``release/names.tsv``, ``release/anime.tsv``).
 """
 
+from release_picker.anime_names import MAX_EPISODE_RANGE, AnimeReleaseParser, parse_anime
 from release_picker.device_caps import (
     MIME_AV1,
     MIME_AVC,
@@ -39,6 +40,18 @@ from release_picker.probe import (
     probe_clear,
     probe_score,
 )
+from release_picker.release_groups import (
+    GroupedReleases,
+    ReleaseGroup,
+    ReleaseVariants,
+    group_releases,
+    merge_variants,
+    release_group,
+    release_group_key,
+    release_title,
+    variant_key,
+    variant_label,
+)
 from release_picker.release_info import (
     MAX_NAME_CHARS,
     DefaultReleaseParser,
@@ -70,6 +83,7 @@ __all__ = [
     "DEFAULT_MOVIE_RUNTIME_MIN",
     "FAKE_FRACTION",
     "GUESSED_FAKE_FRACTION",
+    "MAX_EPISODE_RANGE",
     "MAX_NAME_CHARS",
     "MIME_AV1",
     "MIME_AVC",
@@ -85,14 +99,18 @@ __all__ = [
     "TRUSTED_SEED_RATIO",
     "WATCH_LOWER_TIER_FACTOR",
     "WATCH_WEAK_SEEDERS",
+    "AnimeReleaseParser",
     "DecoderEntry",
     "DefaultReleaseParser",
     "DeviceCaps",
     "DolbyVision",
+    "GroupedReleases",
     "PickPrefs",
     "ReleaseCandidate",
+    "ReleaseGroup",
     "ReleaseInfo",
     "ReleaseParser",
+    "ReleaseVariants",
     "Resolution",
     "SizeVerdict",
     "Voiceover",
@@ -102,12 +120,15 @@ __all__ = [
     "decodable_on",
     "file_episode",
     "find_episode_file",
+    "group_releases",
     "info_hash_of",
     "is_extra_file",
     "is_russian_audio_label",
     "is_software_codec_name",
+    "merge_variants",
     "min_mb_per_minute",
     "parse",
+    "parse_anime",
     "pick_probed",
     "pick_watch_candidates",
     "pick_watch_release",
@@ -115,7 +136,12 @@ __all__ = [
     "probe_clear",
     "probe_score",
     "rank_releases",
+    "release_group",
+    "release_group_key",
+    "release_title",
     "resolution_score",
     "size_verdict",
     "suspicious_name",
+    "variant_key",
+    "variant_label",
 ]

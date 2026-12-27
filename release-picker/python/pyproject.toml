@@ -3,8 +3,8 @@
 # so keep `version` equal to the tag (.github/workflows/release-picker-publish.yml checks it).
 [project]
 name = "release-picker"
-version = "0.2.0"
-description = "Release-name parsing, ranking and the Watch pick for torrent apps (Python port of the Kotlin library)."
+version = "0.3.0"
+description = "Release-name parsing, ranking, the Watch pick and release groups for torrent apps (Python port of the Kotlin library)."
 requires-python = ">=3.10"
 dependencies = []
 

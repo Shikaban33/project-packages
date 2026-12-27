@@ -1,6 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// release-picker: release-name parsing, ranking and the "Watch" pick for torrent apps (README.md).
+// release-picker: release-name parsing, ranking, the "Watch" pick and release groups for torrent apps (README.md).
 // Plain Kotlin/JVM, no Android: JVM tests cover all of it, and any Android app can use the jar.
 
 plugins {
@@ -46,7 +46,7 @@ publishing {
             from(components["java"])
             pom {
                 name.set("release-picker")
-                description.set("Release-name parsing, ranking and the Watch pick (resolution, codec, HDR, safety, device decoders) for torrent apps")
+                description.set("Release-name parsing, ranking, the Watch pick (resolution, codec, HDR, safety, device decoders) and release groups for torrent apps")
                 url.set("https://github.com/Shikaban33/project-packages/tree/main/release-picker")
             }
         }
